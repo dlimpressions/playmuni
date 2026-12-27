@@ -6,7 +6,6 @@
   <title>Rockola Playmuni 🎶</title>
   <style>
     :root {
-      --bg: #120912;
       --card: rgba(34, 18, 32, 0.85);
       --neon-pink: #ff2e88;
       --neon-amber: #ffb703;
@@ -53,10 +52,6 @@
       font-weight: 700;
       background: rgba(255,255,255,0.08);
       border: 1px solid rgba(255,255,255,0.2);
-      max-width: 320px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
     .status-pill.connected { border-color: var(--neon-cyan); color: var(--neon-cyan); }
     .status-pill.demo { border-color: var(--neon-amber); color: var(--neon-amber); }
@@ -78,6 +73,10 @@
       background: linear-gradient(135deg, #2b1b30, #431f42);
       border: 1px solid rgba(255, 183, 3, 0.5);
       box-shadow: none;
+    }
+    button.btn.add-btn {
+      background: linear-gradient(135deg, #00c9a7, #007f5f);
+      box-shadow: 0 4px 15px rgba(0, 245, 212, 0.35);
     }
     main {
       max-width: 1200px;
@@ -106,7 +105,6 @@
       background: radial-gradient(circle, #2d222d 0%, #120b12 80%);
       padding: 14px;
       box-shadow: inset 0 0 25px #000, 0 0 35px rgba(255, 183, 3, 0.25);
-      overflow: visible;
     }
     .vinyl {
       width: 100%;
@@ -175,11 +173,11 @@
       z-index: 6;
     }
     .tonearm-group {
-      transform-origin: 282px 18px;
-      transform: rotate(-26deg);
+      transform-origin: 268px 28px;
+      transform: rotate(-34deg);
       transition: transform 0.55s cubic-bezier(.2,.8,.2,1);
     }
-    .tonearm-group.playing { transform: rotate(2deg); }
+    .tonearm-group.playing { transform: rotate(0deg); }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .now-playing {
       margin: 10px 0 14px;
@@ -270,7 +268,6 @@
       border: 1px solid #ff4d4d;
       color: #ffb3b3;
       font-size: 0.85rem;
-      word-break: break-word;
     }
     .error-banner.show { display: block; }
     .list-container {
@@ -322,6 +319,17 @@
     .item-text { min-width: 0; }
     .item-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item-sub { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .genre-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: rgba(0, 245, 212, 0.16);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0, 245, 212, 0.4);
+      vertical-align: middle;
+    }
     .play-icon-btn {
       width: 36px; height: 36px;
       border-radius: 50%;
@@ -331,7 +339,6 @@
       font-size: 0.9rem;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 0 10px rgba(255,46,136,0.5);
     }
     .modal-backdrop {
       position: fixed;
@@ -354,18 +361,46 @@
       box-shadow: 0 0 40px rgba(0,245,212,0.3);
     }
     .modal h2 { color: var(--neon-cyan); margin-bottom: 10px; font-size: 1.3rem; }
-    .modal p { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin-bottom: 12px; }
-    .modal input {
+    .modal p { color: var(--muted); font-size: 0.9rem; line-height: 1.45; margin-bottom: 12px; }
+    .modal label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; margin-top: 8px; }
+    .modal input, .modal select {
       width: 100%;
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.25);
       background: #120812;
       color: #fff;
-      margin-bottom: 14px;
       font-size: 0.92rem;
     }
-    .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; }
+    .add-preview {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: none;
+    }
+    .add-preview.show { display: flex; }
+    .add-preview img { width: 56px; height: 42px; object-fit: cover; border-radius: 8px; }
+    .add-preview span { font-size: 0.82rem; color: var(--neon-cyan); word-break: break-all; }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #007f5f;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+      display: none;
+      z-index: 200;
+    }
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
@@ -373,6 +408,7 @@
     <div class="brand">💿 Rockola Playmuni</div>
     <div class="header-actions">
       <span id="statusPill" class="status-pill demo">🟡 Modo Demo</span>
+      <button class="btn add-btn" onclick="abrirModalAgregar()">➕ Agregar canción</button>
       <button class="btn secondary" onclick="sincronizar(true)">🔄 Recargar</button>
       <button class="btn secondary" onclick="abrirModal()">⚙️ Conectar Google Sheets</button>
     </div>
@@ -401,12 +437,12 @@
             </radialGradient>
           </defs>
           <g id="tonearmGroup" class="tonearm-group">
-            <line x1="282" y1="18" x2="232" y2="138" stroke="rgba(0,0,0,0.55)" stroke-width="11" stroke-linecap="round" transform="translate(4,6)" />
-            <line x1="282" y1="18" x2="291" y2="-3" stroke="#999" stroke-width="10" stroke-linecap="round" />
-            <line x1="282" y1="18" x2="232" y2="138" stroke="url(#armGrad)" stroke-width="6.5" stroke-linecap="round" />
-            <circle cx="282" cy="18" r="17" fill="#1a121a" stroke="#ffb703" stroke-width="2.5" />
-            <circle cx="282" cy="18" r="9" fill="url(#pivotGrad)" />
-            <g transform="translate(232,138) rotate(-22.6)">
+            <line x1="268" y1="28" x2="220" y2="125" stroke="rgba(0,0,0,0.55)" stroke-width="11" stroke-linecap="round" transform="translate(4,6)" />
+            <line x1="268" y1="28" x2="278" y2="6" stroke="#999" stroke-width="10" stroke-linecap="round" />
+            <line x1="268" y1="28" x2="220" y2="125" stroke="url(#armGrad)" stroke-width="6.5" stroke-linecap="round" />
+            <circle cx="268" cy="28" r="16" fill="#1a121a" stroke="#ffb703" stroke-width="2.5" />
+            <circle cx="268" cy="28" r="9" fill="url(#pivotGrad)" />
+            <g transform="translate(220,125) rotate(-26)">
               <rect x="-12" y="-7" width="25" height="17" rx="4" fill="#181818" stroke="#ffb703" stroke-width="2.2" />
               <line x1="11" y1="5" x2="18" y2="9" stroke="#ff2e88" stroke-width="2.8" stroke-linecap="round" />
             </g>
@@ -415,14 +451,14 @@
       </div>
 
       <div class="now-playing">
-        <div id="nowTitle" class="now-title">Listo para la fiesta 🎉</div>
+        <div id="nowTitle" class="now-title">🎉MUNIVE🎉</div>
         <div id="nowArtist" class="now-artist">Selecciona una canción o emisora</div>
       </div>
 
       <div class="controls">
-        <button class="control-btn" id="btnPrev" onclick="anterior()">⏮</button>
+        <button class="control-btn" onclick="anterior()">⏮</button>
         <button class="control-btn play-main" id="btnPlay" onclick="togglePlay()">▶</button>
-        <button class="control-btn" id="btnNext" onclick="siguiente()">⏭</button>
+        <button class="control-btn" onclick="siguiente()">⏭</button>
         <button class="control-btn" id="btnShuffle" onclick="toggleShuffle()">🔀</button>
         <button class="control-btn" id="btnRepeat" onclick="toggleRepeat()">🔁</button>
       </div>
@@ -440,15 +476,16 @@
         <button class="tab-btn" id="tabRadio" onclick="cambiarPestana('radio')">📻 Emisoras Barranquilla</button>
       </div>
       <div id="errorBanner" class="error-banner"></div>
-      <input type="text" id="searchInput" class="search-box" placeholder="🔍 Buscar canción, artista o emisora..." oninput="renderLista()" />
+      <input type="text" id="searchInput" class="search-box" placeholder="🔍 Buscar por canción, artista o género..." oninput="renderLista()" />
       <div id="listContainer" class="list-container"></div>
     </section>
   </main>
 
+  <!-- MODAL CONECTAR SHEETS -->
   <div id="modalBackdrop" class="modal-backdrop">
     <div class="modal">
       <h2>Conectar tu hoja playmuni</h2>
-      <p>Pega la URL de tu aplicación web de Apps Script (la que termina en <b>/exec</b>).</p>
+      <p>Pega la URL de tu aplicación web de Google Apps Script (termina en <b>/exec</b>).</p>
       <input type="text" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
       <div class="modal-actions">
         <button class="btn secondary" onclick="usarDemo()">Usar Demo</button>
@@ -457,6 +494,53 @@
       </div>
     </div>
   </div>
+
+  <!-- MODAL AGREGAR CANCIÓN -->
+  <div id="modalAddBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <h2>➕ Agregar canción a la Rockola</h2>
+      <p>Pega el enlace de YouTube. Se llenarán el título y artista automáticamente; tú solo eliges el género.</p>
+
+      <label>Enlace de YouTube</label>
+      <input type="text" id="addUrlInput" placeholder="https://www.youtube.com/watch?v=..." oninput="alDetectarEnlace()" />
+
+      <div id="addPreview" class="add-preview">
+        <img id="addPreviewImg" src="" alt="portada" />
+        <span id="addPreviewId"></span>
+      </div>
+
+      <label>Título de la canción</label>
+      <input type="text" id="addTitleInput" placeholder="Se llena solo al pegar el enlace" />
+
+      <label>Artista / Cantante</label>
+      <input type="text" id="addArtistInput" placeholder="Se llena solo o escríbelo" />
+
+      <label>Género</label>
+      <input type="text" id="addGenreInput" list="generosList" placeholder="Ej: Salsa, Merengue, Vallenato..." />
+      <datalist id="generosList">
+        <option value="Salsa"></option>
+        <option value="Merengue"></option>
+        <option value="Vallenato"></option>
+        <option value="Cumbia"></option>
+        <option value="Tropical"></option>
+        <option value="Reggaetón"></option>
+        <option value="Bachata"></option>
+        <option value="Rock"></option>
+        <option value="Pop"></option>
+        <option value="Clásicos"></option>
+        <option value="Electrónica"></option>
+      </datalist>
+
+      <div id="addStatus" style="font-size:0.85rem; margin-top:10px; color:var(--neon-amber);"></div>
+
+      <div class="modal-actions">
+        <button class="btn secondary" onclick="cerrarModalAgregar()">Cancelar</button>
+        <button class="btn add-btn" id="btnGuardarCancion" onclick="guardarNuevaCancion()">💾 Guardar en mi hoja</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">✅ Canción guardada en Google Sheets</div>
 
   <div id="ytContainer" style="position:fixed; bottom:-999px; left:-999px; width:1px; height:1px;"></div>
   <audio id="radioAudio" preload="none"></audio>
@@ -472,7 +556,7 @@
     ];
 
     const CANCIONES_DEFAULT = [
-      { titulo: "La Camisa Negra", artista: "Juanes", youtube_id: "kRt2SExAFjg" }
+      { titulo: "La Camisa Negra", artista: "Juanes", genero: "Pop Rock", youtube_id: "kRt2SExAFjg" }
     ];
 
     let canciones = [...CANCIONES_DEFAULT];
@@ -486,6 +570,7 @@
     let ytPlayer = null;
     let ytReady = false;
     let volumen = 85;
+    let addDebounce = null;
 
     const vinylEl = document.getElementById('vinyl');
     const tonearmGroup = document.getElementById('tonearmGroup');
@@ -498,9 +583,29 @@
     const radioAudio = document.getElementById('radioAudio');
     const errorBanner = document.getElementById('errorBanner');
 
+    function escHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function extraerYoutubeId(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+      if (m) return m[1];
+      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+      return '';
+    }
+
     function mostrarError(msg) {
       errorBanner.textContent = msg;
       errorBanner.classList.toggle('show', !!msg);
+    }
+
+    function mostrarToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
     }
 
     function onYouTubeIframeAPIReady() {
@@ -538,7 +643,7 @@
       if (!c.youtube_id) return;
       modoActual = 'youtube';
       nowTitleEl.textContent = c.titulo || 'Canción';
-      nowArtistEl.textContent = c.artista || 'YouTube';
+      nowArtistEl.textContent = (c.artista || 'YouTube') + (c.genero ? ' · ' + c.genero : '');
       vinylLabelEl.innerHTML = `<img src="https://img.youtube.com/vi/${c.youtube_id}/mqdefault.jpg" onerror="this.parentNode.innerHTML='<div class=&quot;label-fallback&quot;>🎵</div>'" />`;
       if (ytReady && ytPlayer) {
         ytPlayer.loadVideoById(c.youtube_id);
@@ -612,7 +717,9 @@
       pestanaActual = tab;
       document.getElementById('tabSongs').classList.toggle('active', tab === 'songs');
       document.getElementById('tabRadio').classList.toggle('active', tab === 'radio');
-      document.getElementById('searchInput').placeholder = tab === 'songs' ? '🔍 Buscar canción o artista...' : '🔍 Buscar emisora...';
+      document.getElementById('searchInput').placeholder = tab === 'songs'
+        ? '🔍 Buscar por canción, artista o género...'
+        : '🔍 Buscar emisora...';
       renderLista();
     }
 
@@ -622,7 +729,7 @@
       cont.innerHTML = '';
       if (pestanaActual === 'songs') {
         canciones.forEach((c, idx) => {
-          const texto = `${c.titulo} ${c.artista}`.toLowerCase();
+          const texto = `${c.titulo} ${c.artista} ${c.genero || ''}`.toLowerCase();
           if (q && !texto.includes(q)) return;
           const card = document.createElement('div');
           card.className = 'item-card' + (modoActual === 'youtube' && indiceCancion === idx ? ' active' : '');
@@ -631,8 +738,8 @@
             <div class="item-info">
               <div class="item-thumb">${c.youtube_id ? `<img src="https://img.youtube.com/vi/${c.youtube_id}/default.jpg" />` : '🎵'}</div>
               <div class="item-text">
-                <div class="item-title">${c.titulo || 'Sin título'}</div>
-                <div class="item-sub">${c.artista || 'Artista desconocido'}</div>
+                <div class="item-title">${escHtml(c.titulo || 'Sin título')}${c.genero ? `<span class="genre-tag">${escHtml(c.genero)}</span>` : ''}</div>
+                <div class="item-sub">${escHtml(c.artista || 'Artista desconocido')}</div>
               </div>
             </div>
             <button class="play-icon-btn">▶</button>`;
@@ -649,7 +756,7 @@
             <div class="item-info">
               <div class="item-thumb">📻</div>
               <div class="item-text">
-                <div class="item-title">${r.nombre || 'Emisora'}</div>
+                <div class="item-title">${escHtml(r.nombre || 'Emisora')}</div>
                 <div class="item-sub">🔴 En vivo</div>
               </div>
             </div>
@@ -659,16 +766,18 @@
       }
     }
 
-    function cargarDesdeSheets(url) {
+    function llamarAPI(params) {
       return new Promise((resolve, reject) => {
-        const cbName = 'playmuniCb_' + Date.now() + Math.floor(Math.random()*1000);
+        const url = localStorage.getItem('playmuni_sheet_url');
+        if (!url) { reject(new Error('Primero conecta tu Google Sheets')); return; }
+        const cbName = 'playmuniCb_' + Date.now() + Math.floor(Math.random() * 1000);
         let terminado = false;
         const timer = setTimeout(() => {
           if (terminado) return;
           terminado = true;
           delete window[cbName];
           if (script && script.parentNode) script.remove();
-          reject(new Error('Tiempo de espera agotado (revisa que la implementación sea "Cualquier persona" y esté en Nueva versión)'));
+          reject(new Error('Tiempo de espera agotado al conectar con Google Sheets'));
         }, 15000);
 
         window[cbName] = function(data) {
@@ -681,15 +790,15 @@
         };
 
         const script = document.createElement('script');
-        const sep = url.includes('?') ? '&' : '?';
-        script.src = url + sep + 'callback=' + cbName + '&t=' + Date.now();
+        const query = new URLSearchParams({ ...params, callback: cbName, t: Date.now() }).toString();
+        script.src = url + (url.includes('?') ? '&' : '?') + query;
         script.onerror = function() {
           if (terminado) return;
           terminado = true;
           clearTimeout(timer);
           delete window[cbName];
           if (script && script.parentNode) script.remove();
-          reject(new Error('No se pudo cargar el script. Verifica que la URL termine en /exec y sea pública.'));
+          reject(new Error('No se pudo conectar con la URL /exec'));
         };
         document.body.appendChild(script);
       });
@@ -707,7 +816,7 @@
       pill.textContent = '🔄 Sincronizando...';
       pill.className = 'status-pill';
       try {
-        const data = await cargarDesdeSheets(url);
+        const data = await llamarAPI({ action: 'collection' });
         if (data && data.ok) {
           if (Array.isArray(data.canciones)) canciones = data.canciones;
           if (Array.isArray(data.radios) && data.radios.length) {
@@ -719,23 +828,113 @@
           }
           pill.textContent = `🟢 Conectado (${canciones.length} canciones)`;
           pill.className = 'status-pill connected';
-          if (data.avisos && data.avisos.length) {
-            mostrarError('Avisos: ' + data.avisos.join(' | '));
-          } else {
-            mostrarError('');
-          }
+          mostrarError('');
           renderLista();
         } else {
-          const detalle = (data && data.error) ? data.error : 'Respuesta inválida del servidor';
-          throw new Error(detalle);
+          throw new Error((data && data.error) || 'Respuesta inválida');
         }
       } catch (e) {
         pill.textContent = '🔴 Error de conexión';
         pill.className = 'status-pill error';
-        mostrarError('Detalle del error: ' + (e && e.message ? e.message : String(e)));
+        mostrarError('Detalle: ' + (e && e.message ? e.message : String(e)));
       }
     }
 
+    /* ====== AGREGAR CANCIÓN DESDE LA ROCKOLA ====== */
+    function abrirModalAgregar() {
+      if (!localStorage.getItem('playmuni_sheet_url')) {
+        alert('Primero conecta tu hoja de Google Sheets con el botón ⚙️ Conectar Google Sheets.');
+        abrirModal();
+        return;
+      }
+      document.getElementById('addUrlInput').value = '';
+      document.getElementById('addTitleInput').value = '';
+      document.getElementById('addArtistInput').value = '';
+      document.getElementById('addGenreInput').value = '';
+      document.getElementById('addStatus').textContent = '';
+      document.getElementById('addPreview').classList.remove('show');
+      document.getElementById('modalAddBackdrop').classList.add('open');
+    }
+
+    function cerrarModalAgregar() {
+      document.getElementById('modalAddBackdrop').classList.remove('open');
+    }
+
+    function alDetectarEnlace() {
+      clearTimeout(addDebounce);
+      const raw = document.getElementById('addUrlInput').value;
+      const vid = extraerYoutubeId(raw);
+      const preview = document.getElementById('addPreview');
+      const status = document.getElementById('addStatus');
+      if (!vid) {
+        preview.classList.remove('show');
+        return;
+      }
+      document.getElementById('addPreviewImg').src = 'https://img.youtube.com/vi/' + vid + '/mqdefault.jpg';
+      document.getElementById('addPreviewId').textContent = 'Video detectado: ' + vid;
+      preview.classList.add('show');
+
+      addDebounce = setTimeout(async () => {
+        status.textContent = 'Buscando título y artista...';
+        try {
+          const info = await llamarAPI({ action: 'info', youtube_id: vid });
+          if (info && info.ok) {
+            if (info.titulo) document.getElementById('addTitleInput').value = info.titulo;
+            if (info.artista) document.getElementById('addArtistInput').value = info.artista;
+            status.textContent = 'Datos detectados. Elige el género y guarda.';
+          }
+        } catch (e) {
+          status.textContent = 'Pega el enlace: puedes escribir el título manualmente.';
+        }
+      }, 450);
+    }
+
+    async function guardarNuevaCancion() {
+      const rawUrl = document.getElementById('addUrlInput').value.trim();
+      const vid = extraerYoutubeId(rawUrl);
+      const titulo = document.getElementById('addTitleInput').value.trim();
+      const artista = document.getElementById('addArtistInput').value.trim();
+      const genero = document.getElementById('addGenreInput').value.trim();
+      const status = document.getElementById('addStatus');
+
+      if (!vid) {
+        status.textContent = '❌ Pega un enlace válido de YouTube.';
+        return;
+      }
+      status.textContent = 'Guardando en Google Sheets...';
+      const btn = document.getElementById('btnGuardarCancion');
+      btn.disabled = true;
+
+      try {
+        const res = await llamarAPI({
+          action: 'add',
+          titulo: titulo,
+          artista: artista,
+          genero: genero,
+          youtube_id: vid
+        });
+        if (res && res.ok) {
+          if (Array.isArray(res.canciones)) {
+            canciones = res.canciones;
+            const pill = document.getElementById('statusPill');
+            pill.textContent = `🟢 Conectado (${canciones.length} canciones)`;
+          }
+          renderLista();
+          cerrarModalAgregar();
+          mostrarToast('✅ Canción agregada a tu hoja playmuni');
+        } else if (res && res.duplicate) {
+          status.textContent = '⚠️ ' + (res.error || 'Esa canción ya está en la lista');
+        } else {
+          status.textContent = '❌ ' + ((res && res.error) || 'No se pudo guardar');
+        }
+      } catch (e) {
+        status.textContent = '❌ ' + (e && e.message ? e.message : String(e));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* ====== MODAL CONECTAR ====== */
     function abrirModal() {
       document.getElementById('sheetUrlInput').value = localStorage.getItem('playmuni_sheet_url') || '';
       document.getElementById('modalBackdrop').classList.add('open');
