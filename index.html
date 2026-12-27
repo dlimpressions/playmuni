@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Rockola Playmuni 🎶</title>
   <style>
     :root {
@@ -14,44 +14,60 @@
       --muted: #c9a7b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
     body {
       background: radial-gradient(circle at top, #2a1028 0%, #120912 65%, #070308 100%);
       color: var(--text);
       min-height: 100vh;
       padding: 18px;
-      overflow-x: hidden;
     }
     header {
+      width: 100%;
       max-width: 1200px;
       margin: 0 auto 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       background: linear-gradient(90deg, #240b21, #3b1034, #240b21);
       border: 2px solid var(--neon-pink);
       border-radius: 20px;
-      padding: 14px 22px;
+      padding: 14px 20px;
       box-shadow: 0 0 25px rgba(255, 46, 136, 0.45), inset 0 0 15px rgba(255, 183, 3, 0.15);
     }
     .brand {
-      font-size: 1.6rem;
+      font-size: clamp(1.15rem, 5vw, 1.6rem);
       font-weight: 900;
-      letter-spacing: 3px;
+      letter-spacing: clamp(1px, 1vw, 3px);
       text-transform: uppercase;
       background: linear-gradient(90deg, #ffb703, #ff2e88, #00f5d4);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      white-space: nowrap;
     }
-    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 100%;
+    }
     .status-pill {
-      padding: 8px 14px;
+      padding: 8px 12px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 700;
       background: rgba(255,255,255,0.08);
       border: 1px solid rgba(255,255,255,0.2);
+      max-width: 100%;
+      text-align: center;
+      word-break: break-word;
     }
     .status-pill.connected { border-color: var(--neon-cyan); color: var(--neon-cyan); }
     .status-pill.demo { border-color: var(--neon-amber); color: var(--neon-amber); }
@@ -60,15 +76,16 @@
       cursor: pointer;
       border: none;
       border-radius: 12px;
-      padding: 10px 16px;
+      padding: 9px 13px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       transition: transform 0.15s, box-shadow 0.15s;
       color: #fff;
       background: linear-gradient(135deg, #ff2e88, #9d174d);
       box-shadow: 0 4px 15px rgba(255, 46, 136, 0.4);
     }
-    button.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 46, 136, 0.6); }
+    button.btn:hover { transform: translateY(-2px); }
+    button.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
     button.btn.secondary {
       background: linear-gradient(135deg, #2b1b30, #431f42);
       border: 1px solid rgba(255, 183, 3, 0.5);
@@ -79,31 +96,38 @@
       box-shadow: 0 4px 15px rgba(0, 245, 212, 0.35);
     }
     main {
+      width: 100%;
       max-width: 1200px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 22px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 20px;
       align-items: start;
     }
-    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .deck-panel, .library-panel {
+      min-width: 0;
+      width: 100%;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: minmax(0, 1fr); }
+    }
     .deck-panel {
       background: var(--card);
       border: 2px solid rgba(255, 183, 3, 0.35);
       border-radius: 26px;
-      padding: 28px 24px 24px;
+      padding: 24px 20px 20px;
       box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 30px rgba(255, 46, 136, 0.15);
       text-align: center;
       position: relative;
     }
     .turntable {
       position: relative;
-      width: 310px;
-      height: 310px;
-      margin: 12px auto 22px;
+      width: min(310px, 76vw);
+      height: min(310px, 76vw);
+      margin: 12px auto 20px;
       border-radius: 50%;
       background: radial-gradient(circle, #2d222d 0%, #120b12 80%);
-      padding: 14px;
+      padding: 12px;
       box-shadow: inset 0 0 25px #000, 0 0 35px rgba(255, 183, 3, 0.25);
     }
     .vinyl {
@@ -147,10 +171,10 @@
     .vinyl-label img { width: 100%; height: 100%; object-fit: cover; }
     .vinyl-label .label-fallback {
       font-weight: 900;
-      font-size: 0.72rem;
+      font-size: clamp(0.55rem, 2.2vw, 0.72rem);
       color: #111;
       text-align: center;
-      padding: 6px;
+      padding: 4px;
       line-height: 1.1;
     }
     .spindle {
@@ -181,66 +205,74 @@
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .now-playing {
       margin: 10px 0 14px;
-      padding: 12px;
+      padding: 10px 12px;
       border-radius: 16px;
       background: rgba(0,0,0,0.35);
       border: 1px solid rgba(255,255,255,0.1);
+      word-break: break-word;
     }
-    .now-title { font-size: 1.15rem; font-weight: 800; color: var(--neon-amber); }
-    .now-artist { font-size: 0.95rem; color: var(--muted); margin-top: 4px; }
+    .now-title { font-size: clamp(1rem, 3.6vw, 1.15rem); font-weight: 800; color: var(--neon-amber); }
+    .now-artist { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
     .controls {
       display: flex;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin: 14px 0;
+      margin: 12px 0;
     }
     .control-btn {
-      width: 48px; height: 48px;
+      width: 46px; height: 46px;
       border-radius: 50%;
       border: 2px solid rgba(255,255,255,0.2);
       background: #231221;
       color: #fff;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       cursor: pointer;
       transition: all 0.2s;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
-    .control-btn:hover { border-color: var(--neon-pink); transform: scale(1.08); }
+    .control-btn:hover { border-color: var(--neon-pink); transform: scale(1.06); }
     .control-btn.active { background: var(--neon-pink); border-color: #fff; box-shadow: 0 0 15px var(--neon-pink); }
     .control-btn.play-main {
-      width: 64px; height: 64px;
-      font-size: 1.6rem;
+      width: 60px; height: 60px;
+      font-size: 1.5rem;
       background: linear-gradient(135deg, var(--neon-pink), #b50f5c);
       border: 2px solid #fff;
       box-shadow: 0 0 22px rgba(255, 46, 136, 0.7);
     }
     .volume-row {
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      margin-top: 10px; font-size: 0.9rem; color: var(--muted);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 8px; font-size: 0.85rem; color: var(--muted);
     }
-    input[type="range"] { accent-color: var(--neon-pink); width: 140px; }
+    input[type="range"] { accent-color: var(--neon-pink); width: 130px; max-width: 45vw; }
     .library-panel {
       background: var(--card);
       border: 2px solid rgba(0, 245, 212, 0.3);
       border-radius: 26px;
-      padding: 20px;
+      padding: 18px;
       box-shadow: 0 15px 40px rgba(0,0,0,0.6);
     }
-    .tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
     .tab-btn {
-      flex: 1;
-      padding: 12px;
+      padding: 10px 6px;
       border-radius: 14px;
       border: 1px solid rgba(255,255,255,0.15);
       background: rgba(255,255,255,0.05);
       color: #fff;
       font-weight: 800;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: clamp(0.72rem, 2.8vw, 0.9rem);
       transition: all 0.2s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .tab-btn.active {
       background: linear-gradient(135deg, #ff2e88, #7b1fa2);
@@ -249,27 +281,36 @@
     }
     .search-box {
       width: 100%;
-      padding: 12px 16px;
+      padding: 12px 14px;
       border-radius: 14px;
       border: 1px solid rgba(255,255,255,0.2);
       background: rgba(0,0,0,0.4);
       color: #fff;
-      font-size: 1rem;
-      margin-bottom: 14px;
+      font-size: 16px;
+      margin-bottom: 12px;
       outline: none;
     }
     .search-box:focus { border-color: var(--neon-cyan); box-shadow: 0 0 12px rgba(0,245,212,0.3); }
     .error-banner {
       display: none;
-      margin-bottom: 12px;
-      padding: 10px 14px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
       border-radius: 12px;
       background: rgba(255, 77, 77, 0.18);
       border: 1px solid #ff4d4d;
       color: #ffb3b3;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
+      word-break: break-word;
     }
     .error-banner.show { display: block; }
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
     .list-container {
       max-height: 440px;
       overflow-y: auto;
@@ -284,27 +325,27 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
+      gap: 10px;
+      padding: 9px 12px;
       border-radius: 14px;
       background: rgba(255,255,255,0.045);
       border: 1px solid rgba(255,255,255,0.08);
       transition: all 0.2s;
       cursor: pointer;
+      width: 100%;
     }
     .item-card:hover {
       background: rgba(255, 46, 136, 0.16);
       border-color: var(--neon-pink);
-      transform: translateX(4px);
     }
     .item-card.active {
       background: rgba(0, 245, 212, 0.15);
       border-color: var(--neon-cyan);
       box-shadow: 0 0 15px rgba(0,245,212,0.2);
     }
-    .item-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .item-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .item-thumb {
-      width: 44px; height: 44px;
+      width: 42px; height: 42px;
       border-radius: 50%;
       background: #111;
       border: 2px solid var(--neon-amber);
@@ -313,32 +354,68 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
     }
     .item-thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .item-text { min-width: 0; }
-    .item-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .item-sub { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-text { min-width: 0; flex: 1; }
+    .item-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .genre-tag {
       display: inline-block;
-      margin-left: 6px;
-      padding: 2px 7px;
+      margin-left: 5px;
+      padding: 1px 6px;
       border-radius: 999px;
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       background: rgba(0, 245, 212, 0.16);
       color: var(--neon-cyan);
       border: 1px solid rgba(0, 245, 212, 0.4);
       vertical-align: middle;
     }
-    .play-icon-btn {
-      width: 36px; height: 36px;
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .queue-icon-btn, .play-icon-btn, .remove-icon-btn {
+      width: 34px; height: 34px;
       border-radius: 50%;
       border: none;
-      background: var(--neon-pink);
       color: #fff;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       cursor: pointer;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .play-icon-btn {
+      background: var(--neon-pink);
+      box-shadow: 0 0 10px rgba(255,46,136,0.5);
+    }
+    .queue-icon-btn {
+      background: rgba(0, 245, 212, 0.18);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      font-size: 1rem;
+      font-weight: 900;
+    }
+    .remove-icon-btn {
+      background: rgba(255, 77, 77, 0.2);
+      border: 1px solid #ff4d4d;
+      color: #ff8080;
     }
     .modal-backdrop {
       position: fixed;
@@ -348,7 +425,8 @@
       align-items: center;
       justify-content: center;
       z-index: 100;
-      padding: 16px;
+      padding: 12px;
+      overflow-y: auto;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
@@ -357,12 +435,14 @@
       border-radius: 22px;
       max-width: 520px;
       width: 100%;
-      padding: 24px;
+      padding: 20px;
       box-shadow: 0 0 40px rgba(0,245,212,0.3);
+      max-height: 92vh;
+      overflow-y: auto;
     }
-    .modal h2 { color: var(--neon-cyan); margin-bottom: 10px; font-size: 1.3rem; }
-    .modal p { color: var(--muted); font-size: 0.9rem; line-height: 1.45; margin-bottom: 12px; }
-    .modal label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; margin-top: 8px; }
+    .modal h2 { color: var(--neon-cyan); margin-bottom: 8px; font-size: 1.2rem; }
+    .modal p { color: var(--muted); font-size: 0.88rem; line-height: 1.4; margin-bottom: 10px; }
+    .modal label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; margin-top: 8px; }
     .modal input, .modal select {
       width: 100%;
       padding: 11px 12px;
@@ -370,37 +450,55 @@
       border: 1px solid rgba(255,255,255,0.25);
       background: #120812;
       color: #fff;
-      font-size: 0.92rem;
+      font-size: 16px;
     }
-    .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; }
+    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 14px; }
     .add-preview {
-      display: flex;
+      display: none;
       align-items: center;
-      gap: 12px;
-      margin-top: 10px;
+      gap: 10px;
+      margin-top: 8px;
       padding: 8px;
       border-radius: 12px;
       background: rgba(0,0,0,0.3);
       border: 1px solid rgba(255,255,255,0.1);
-      display: none;
     }
     .add-preview.show { display: flex; }
-    .add-preview img { width: 56px; height: 42px; object-fit: cover; border-radius: 8px; }
-    .add-preview span { font-size: 0.82rem; color: var(--neon-cyan); word-break: break-all; }
+    .add-preview img { width: 54px; height: 40px; object-fit: cover; border-radius: 8px; }
+    .add-preview span { font-size: 0.8rem; color: var(--neon-cyan); word-break: break-all; }
     .toast {
       position: fixed;
-      bottom: 24px;
-      right: 24px;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
       background: #007f5f;
       color: #fff;
-      padding: 12px 18px;
+      padding: 10px 16px;
       border-radius: 12px;
       font-weight: 700;
+      font-size: 0.85rem;
       box-shadow: 0 8px 25px rgba(0,0,0,0.5);
       display: none;
       z-index: 200;
+      max-width: 90vw;
+      text-align: center;
     }
     .toast.show { display: block; }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      header { padding: 12px; border-radius: 16px; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1 1 auto; text-align: center; }
+      .deck-panel { padding: 16px 12px; border-radius: 20px; }
+      .library-panel { padding: 14px 10px; border-radius: 20px; }
+      .control-btn { width: 42px; height: 42px; font-size: 1rem; }
+      .control-btn.play-main { width: 54px; height: 54px; font-size: 1.3rem; }
+      .item-card { padding: 8px 9px; gap: 6px; }
+      .item-thumb { width: 38px; height: 38px; }
+      .queue-icon-btn, .play-icon-btn, .remove-icon-btn { width: 32px; height: 32px; }
+      .list-container { max-height: 52vh; }
+    }
   </style>
 </head>
 <body>
@@ -408,9 +506,9 @@
     <div class="brand">💿 Rockola Playmuni</div>
     <div class="header-actions">
       <span id="statusPill" class="status-pill demo">🟡 Modo Demo</span>
-      <button class="btn add-btn" onclick="abrirModalAgregar()">➕ Agregar canción</button>
-      <button class="btn secondary" onclick="sincronizar(true)">🔄 Recargar</button>
-      <button class="btn secondary" onclick="abrirModal()">⚙️ Conectar Google Sheets</button>
+      <button class="btn add-btn" onclick="abrirModalAgregar()">➕ Agregar</button>
+      <button class="btn secondary" onclick="sincronizar(true)">🔄</button>
+      <button class="btn secondary" onclick="abrirModal()">⚙️ Conectar</button>
     </div>
   </header>
 
@@ -451,16 +549,16 @@
       </div>
 
       <div class="now-playing">
-        <div id="nowTitle" class="now-title">🎉MUNIVE🎉</div>
+        <div id="nowTitle" class="now-title">Listo para la fiesta 🎉</div>
         <div id="nowArtist" class="now-artist">Selecciona una canción o emisora</div>
       </div>
 
       <div class="controls">
-        <button class="control-btn" onclick="anterior()">⏮</button>
-        <button class="control-btn play-main" id="btnPlay" onclick="togglePlay()">▶</button>
-        <button class="control-btn" onclick="siguiente()">⏭</button>
-        <button class="control-btn" id="btnShuffle" onclick="toggleShuffle()">🔀</button>
-        <button class="control-btn" id="btnRepeat" onclick="toggleRepeat()">🔁</button>
+        <button class="control-btn" onclick="anterior()" title="Anterior">⏮</button>
+        <button class="control-btn play-main" id="btnPlay" onclick="togglePlay()" title="Reproducir/Pausar">▶</button>
+        <button class="control-btn" onclick="siguiente()" title="Siguiente">⏭</button>
+        <button class="control-btn" id="btnShuffle" onclick="toggleShuffle()" title="Aleatorio">🔀</button>
+        <button class="control-btn" id="btnRepeat" onclick="toggleRepeat()" title="Repetir">🔁</button>
       </div>
 
       <div class="volume-row">
@@ -473,10 +571,15 @@
     <section class="library-panel">
       <div class="tabs">
         <button class="tab-btn active" id="tabSongs" onclick="cambiarPestana('songs')">💿 Canciones</button>
-        <button class="tab-btn" id="tabRadio" onclick="cambiarPestana('radio')">📻 Emisoras Barranquilla</button>
+        <button class="tab-btn" id="tabQueue" onclick="cambiarPestana('queue')">⏳ Cola (0)</button>
+        <button class="tab-btn" id="tabRadio" onclick="cambiarPestana('radio')">📻 Emisoras</button>
       </div>
       <div id="errorBanner" class="error-banner"></div>
       <input type="text" id="searchInput" class="search-box" placeholder="🔍 Buscar por canción, artista o género..." oninput="renderLista()" />
+      <div id="queueHeader" class="queue-header" style="display:none;">
+        <span id="queueInfo">0 canciones en cola</span>
+        <button class="btn secondary" onclick="vaciarCola()">🧹 Vaciar cola</button>
+      </div>
       <div id="listContainer" class="list-container"></div>
     </section>
   </main>
@@ -531,7 +634,7 @@
         <option value="Electrónica"></option>
       </datalist>
 
-      <div id="addStatus" style="font-size:0.85rem; margin-top:10px; color:var(--neon-amber);"></div>
+      <div id="addStatus" style="font-size:0.82rem; margin-top:8px; color:var(--neon-amber);"></div>
 
       <div class="modal-actions">
         <button class="btn secondary" onclick="cerrarModalAgregar()">Cancelar</button>
@@ -540,7 +643,7 @@
     </div>
   </div>
 
-  <div id="toast" class="toast">✅ Canción guardada en Google Sheets</div>
+  <div id="toast" class="toast">✅ Listo</div>
 
   <div id="ytContainer" style="position:fixed; bottom:-999px; left:-999px; width:1px; height:1px;"></div>
   <audio id="radioAudio" preload="none"></audio>
@@ -561,10 +664,12 @@
 
     let canciones = [...CANCIONES_DEFAULT];
     let radios = [...RADIOS_DEFAULT];
+    let cola = [];
     let pestanaActual = 'songs';
     let modoActual = 'none';
     let indiceCancion = 0;
     let indiceRadio = 0;
+    let cancionActual = null;
     let shuffle = false;
     let repeat = false;
     let ytPlayer = null;
@@ -605,7 +710,19 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2800);
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function actualizarBadgeCola() {
+      document.getElementById('tabQueue').textContent = '⏳ Cola (' + cola.length + ')';
+      const qh = document.getElementById('queueHeader');
+      if (pestanaActual === 'queue') {
+        qh.style.display = 'flex';
+        document.getElementById('queueInfo').textContent =
+          cola.length === 0 ? 'La cola está vacía' : cola.length + (cola.length === 1 ? ' canción en cola' : ' canciones en cola');
+      } else {
+        qh.style.display = 'none';
+      }
     }
 
     function onYouTubeIframeAPIReady() {
@@ -622,8 +739,12 @@
 
     function onYtStateChange(event) {
       if (event.data === YT.PlayerState.ENDED) {
-        if (repeat) { ytPlayer.seekTo(0); ytPlayer.playVideo(); }
-        else siguiente();
+        if (repeat && cancionActual) {
+          ytPlayer.seekTo(0);
+          ytPlayer.playVideo();
+        } else {
+          siguiente();
+        }
       }
       if (event.data === YT.PlayerState.PLAYING) setEstadoVisual(true);
       if (event.data === YT.PlayerState.PAUSED) setEstadoVisual(false);
@@ -635,13 +756,12 @@
       btnPlay.textContent = reproduciendo ? '⏸' : '▶';
     }
 
-    function reproducirCancion(index) {
-      if (!canciones.length) return;
+    function reproducirObjeto(c) {
+      if (!c || !c.youtube_id) return;
       pausarRadio();
-      indiceCancion = (index + canciones.length) % canciones.length;
-      const c = canciones[indiceCancion];
-      if (!c.youtube_id) return;
       modoActual = 'youtube';
+      cancionActual = c;
+      indiceCancion = canciones.findIndex(x => x.youtube_id === c.youtube_id);
       nowTitleEl.textContent = c.titulo || 'Canción';
       nowArtistEl.textContent = (c.artista || 'YouTube') + (c.genero ? ' · ' + c.genero : '');
       vinylLabelEl.innerHTML = `<img src="https://img.youtube.com/vi/${c.youtube_id}/mqdefault.jpg" onerror="this.parentNode.innerHTML='<div class=&quot;label-fallback&quot;>🎵</div>'" />`;
@@ -652,6 +772,54 @@
         setEstadoVisual(true);
       }
       renderLista();
+    }
+
+    function reproducirCancion(index) {
+      if (!canciones.length) return;
+      indiceCancion = (index + canciones.length) % canciones.length;
+      reproducirObjeto(canciones[indiceCancion]);
+    }
+
+    function reproducirSiguienteDeCola() {
+      if (!cola.length) return false;
+      const next = cola.shift();
+      actualizarBadgeCola();
+      reproducirObjeto(next);
+      return true;
+    }
+
+    function agregarACola(idx) {
+      const c = canciones[idx];
+      if (!c || !c.youtube_id) return;
+      cola.push({ ...c, _qid: Date.now() + Math.random() });
+      actualizarBadgeCola();
+      mostrarToast('⏳ Agregada a la cola: ' + (c.titulo || 'Canción'));
+      if (pestanaActual === 'queue') renderLista();
+      if (modoActual === 'none') {
+        reproducirSiguienteDeCola();
+      }
+    }
+
+    function quitarDeCola(qid) {
+      cola = cola.filter(x => x._qid !== qid);
+      actualizarBadgeCola();
+      renderLista();
+    }
+
+    function reproducirDeColaAhora(qid) {
+      const item = cola.find(x => x._qid === qid);
+      if (!item) return;
+      cola = cola.filter(x => x._qid !== qid);
+      actualizarBadgeCola();
+      reproducirObjeto(item);
+    }
+
+    function vaciarCola() {
+      if (!cola.length) return;
+      cola = [];
+      actualizarBadgeCola();
+      renderLista();
+      mostrarToast('🧹 Cola vaciada');
     }
 
     function reproducirRadio(index) {
@@ -683,24 +851,29 @@
         if (radioAudio.paused) { radioAudio.play(); setEstadoVisual(true); }
         else { radioAudio.pause(); setEstadoVisual(false); }
       } else {
-        if (pestanaActual === 'radio' && radios.length) reproducirRadio(0);
-        else if (canciones.length) reproducirCancion(0);
+        if (!reproducirSiguienteDeCola()) {
+          if (pestanaActual === 'radio' && radios.length) reproducirRadio(0);
+          else if (canciones.length) reproducirCancion(0);
+        }
       }
     }
 
     function siguiente() {
       if (modoActual === 'radio') { reproducirRadio(indiceRadio + 1); return; }
+      if (reproducirSiguienteDeCola()) return;
       if (!canciones.length) return;
       if (shuffle) {
         let rnd = Math.floor(Math.random() * canciones.length);
         if (canciones.length > 1 && rnd === indiceCancion) rnd = (rnd + 1) % canciones.length;
         reproducirCancion(rnd);
-      } else reproducirCancion(indiceCancion + 1);
+      } else {
+        reproducirCancion((indiceCancion < 0 ? 0 : indiceCancion) + 1);
+      }
     }
 
     function anterior() {
       if (modoActual === 'radio') { reproducirRadio(indiceRadio - 1); return; }
-      reproducirCancion(indiceCancion - 1);
+      reproducirCancion((indiceCancion < 0 ? 0 : indiceCancion) - 1);
     }
 
     function toggleShuffle() { shuffle = !shuffle; btnShuffle.classList.toggle('active', shuffle); }
@@ -716,10 +889,13 @@
     function cambiarPestana(tab) {
       pestanaActual = tab;
       document.getElementById('tabSongs').classList.toggle('active', tab === 'songs');
+      document.getElementById('tabQueue').classList.toggle('active', tab === 'queue');
       document.getElementById('tabRadio').classList.toggle('active', tab === 'radio');
-      document.getElementById('searchInput').placeholder = tab === 'songs'
-        ? '🔍 Buscar por canción, artista o género...'
-        : '🔍 Buscar emisora...';
+      const search = document.getElementById('searchInput');
+      if (tab === 'songs') search.placeholder = '🔍 Buscar por canción, artista o género...';
+      else if (tab === 'queue') search.placeholder = '🔍 Buscar en la cola...';
+      else search.placeholder = '🔍 Buscar emisora...';
+      actualizarBadgeCola();
       renderLista();
     }
 
@@ -727,22 +903,52 @@
       const cont = document.getElementById('listContainer');
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       cont.innerHTML = '';
+      actualizarBadgeCola();
+
       if (pestanaActual === 'songs') {
         canciones.forEach((c, idx) => {
           const texto = `${c.titulo} ${c.artista} ${c.genero || ''}`.toLowerCase();
           if (q && !texto.includes(q)) return;
+          const esActual = modoActual === 'youtube' && cancionActual && cancionActual.youtube_id === c.youtube_id;
           const card = document.createElement('div');
-          card.className = 'item-card' + (modoActual === 'youtube' && indiceCancion === idx ? ' active' : '');
+          card.className = 'item-card' + (esActual ? ' active' : '');
           card.onclick = () => reproducirCancion(idx);
           card.innerHTML = `
             <div class="item-info">
-              <div class="item-thumb">${c.youtube_id ? `<img src="https://img.youtube.com/vi/${c.youtube_id}/default.jpg" />` : '🎵'}</div>
+              <div class="item-thumb">${c.youtube_id ? `<img src="https://img.youtube.com/vi/${c.youtube_id}/default.jpg" alt="" />` : '🎵'}</div>
               <div class="item-text">
                 <div class="item-title">${escHtml(c.titulo || 'Sin título')}${c.genero ? `<span class="genre-tag">${escHtml(c.genero)}</span>` : ''}</div>
                 <div class="item-sub">${escHtml(c.artista || 'Artista desconocido')}</div>
               </div>
             </div>
-            <button class="play-icon-btn">▶</button>`;
+            <div class="item-actions">
+              <button class="queue-icon-btn" title="Agregar a la cola" onclick="event.stopPropagation(); agregarACola(${idx})">＋</button>
+              <button class="play-icon-btn" title="Reproducir ahora" onclick="event.stopPropagation(); reproducirCancion(${idx})">▶</button>
+            </div>`;
+          cont.appendChild(card);
+        });
+      } else if (pestanaActual === 'queue') {
+        if (!cola.length) {
+          cont.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:0.9rem;">No hay canciones en cola. Toca ＋ en cualquier canción para agregarla.</div>';
+          return;
+        }
+        cola.forEach((c, qIdx) => {
+          const texto = `${c.titulo} ${c.artista} ${c.genero || ''}`.toLowerCase();
+          if (q && !texto.includes(q)) return;
+          const card = document.createElement('div');
+          card.className = 'item-card';
+          card.innerHTML = `
+            <div class="item-info">
+              <div class="item-thumb" style="border-color:var(--neon-cyan);">${qIdx + 1}</div>
+              <div class="item-text">
+                <div class="item-title">${escHtml(c.titulo || 'Sin título')}${c.genero ? `<span class="genre-tag">${escHtml(c.genero)}</span>` : ''}</div>
+                <div class="item-sub">${escHtml(c.artista || 'YouTube')}</div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="remove-icon-btn" title="Quitar de la cola" onclick="quitarDeCola(${c._qid})">✕</button>
+              <button class="play-icon-btn" title="Reproducir ahora" onclick="reproducirDeColaAhora(${c._qid})">▶</button>
+            </div>`;
           cont.appendChild(card);
         });
       } else {
@@ -760,7 +966,9 @@
                 <div class="item-sub">🔴 En vivo</div>
               </div>
             </div>
-            <button class="play-icon-btn">▶</button>`;
+            <div class="item-actions">
+              <button class="play-icon-btn">▶</button>
+            </div>`;
           cont.appendChild(card);
         });
       }
@@ -843,7 +1051,7 @@
     /* ====== AGREGAR CANCIÓN DESDE LA ROCKOLA ====== */
     function abrirModalAgregar() {
       if (!localStorage.getItem('playmuni_sheet_url')) {
-        alert('Primero conecta tu hoja de Google Sheets con el botón ⚙️ Conectar Google Sheets.');
+        alert('Primero conecta tu hoja de Google Sheets con el botón ⚙️ Conectar.');
         abrirModal();
         return;
       }
@@ -884,7 +1092,7 @@
             status.textContent = 'Datos detectados. Elige el género y guarda.';
           }
         } catch (e) {
-          status.textContent = 'Pega el enlace: puedes escribir el título manualmente.';
+          status.textContent = 'Puedes escribir el título manualmente.';
         }
       }, 450);
     }
@@ -957,6 +1165,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      actualizarBadgeCola();
       renderLista();
       sincronizar();
     });
