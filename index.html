@@ -1,9 +1,846 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171713"><title>Vinyl Jukebox v0.5</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"></head><body>
-<main id="app"><header class="topbar"><div><div class="eyebrow">NOW SPINNING</div><h1>VINYL JUKEBOX</h1></div><div class="version">v0.5.2</div><div class="clock" id="clock"></div><button id="dataStatus" class="data-status">OFFLINE SNAPSHOT</button><button id="syncBtn" class="sync-button" title="Sync collection">↻</button></header>
-<section id="home" class="screen active"><div class="hero"><div class="art-wrap"><div id="albumArt" class="album-art"></div><div class="record-disc"></div></div><div class="now-playing"><div class="eyebrow">SELECTED RECORD</div><h2 id="albumTitle"></h2><p id="albumArtist" class="artist"></p><p id="albumMeta" class="meta"></p><p id="playInfo" class="play-info"></p><div class="actions"><button id="finishBtn" class="primary">FINISHED PLAYING</button><button id="queueCurrentBtn">ADD TO QUEUE</button><button id="pickBtn">PICK SOMETHING</button></div><div id="toast" class="toast"></div></div></div><button id="queueDrawerToggle" class="queue-drawer-toggle" aria-label="Show Up Next" aria-expanded="false"><span>‹</span><b id="queueBadge">0</b></button></section>
-<div id="queueScrim" class="queue-scrim"></div><aside id="queueDrawer" class="queue-drawer" aria-hidden="true"><div class="queue-drawer-head"><button id="queueDrawerClose" class="drawer-close" aria-label="Close Up Next">›</button><div><div class="eyebrow">QUICK QUEUE</div><div class="drawer-title">UP NEXT</div></div><button class="text-button" id="clearQueueBtn">CLEAR</button></div><div id="queuePreview"></div><button id="openFullQueueBtn" class="drawer-full">OPEN FULL QUEUE</button></aside>
-<section id="collection" class="screen"><div class="section-head"><span>COLLECTION</span><span id="collectionCount"></span></div><div class="collection-tools"><input id="search" class="search" placeholder="Search artist or album…"><button id="filterBtn">FILTERS</button><select id="sort"><option value="artist">ARTIST A–Z</option><option value="title">ALBUM A–Z</option><option value="yearDesc">YEAR ↓</option><option value="ratingDesc">RATING ↓</option></select><button id="randomResultsBtn">PICK FROM THESE</button></div><div id="activeFilters" class="filter-summary"></div><div id="collectionGrid" class="collection-grid"></div></section>
-<section id="queue" class="screen"><div class="section-head"><span>QUEUE</span><span id="queueCount"></span></div><div id="queueList" class="list"></div></section>
-<section id="stats" class="screen"><div class="section-head"><span>LISTENING STATS</span></div><div class="stats-grid"><div class="stat"><strong id="totalPlays">0</strong><span>Total plays</span></div><div class="stat"><strong id="uniquePlayed">0</strong><span>Records played</span></div><div class="stat"><strong id="topArtist">—</strong><span>Most played artist</span></div></div><div class="history"><h3>RECENT PLAYS</h3><div id="historyList" class="list"></div></div></section>
-<nav class="bottom-nav"><button data-screen="home" class="nav-btn active">HOME</button><button data-screen="collection" class="nav-btn">COLLECTION</button><button data-screen="queue" class="nav-btn">QUEUE</button><button data-screen="stats" class="nav-btn">STATS</button></nav></main>
-<div id="modal" class="modal hidden"><div class="modal-card"><button id="modalClose" class="modal-close">×</button><div id="modalBody"></div></div></div><script src="records-data.js"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rockola Playmuni 🎶</title>
+  <style>
+    :root {
+      --bg: #120912;
+      --card: rgba(34, 18, 32, 0.85);
+      --neon-pink: #ff2e88;
+      --neon-amber: #ffb703;
+      --neon-cyan: #00f5d4;
+      --text: #fff5f8;
+      --muted: #c9a7b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #2a1028 0%, #120912 65%, #070308 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+      overflow-x: hidden;
+    }
+    /* Marquesina superior */
+    header {
+      max-width: 1200px;
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: linear-gradient(90deg, #240b21, #3b1034, #240b21);
+      border: 2px solid var(--neon-pink);
+      border-radius: 20px;
+      padding: 14px 22px;
+      box-shadow: 0 0 25px rgba(255, 46, 136, 0.45), inset 0 0 15px rgba(255, 183, 3, 0.15);
+    }
+    .brand {
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ffb703, #ff2e88, #00f5d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 18px rgba(255, 46, 136, 0.5);
+    }
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .status-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .status-pill.connected { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+    .status-pill.demo { border-color: var(--neon-amber); color: var(--neon-amber); }
+    button.btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+      color: #fff;
+      background: linear-gradient(135deg, #ff2e88, #9d174d);
+      box-shadow: 0 4px 15px rgba(255, 46, 136, 0.4);
+    }
+    button.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 46, 136, 0.6); }
+    button.btn.secondary {
+      background: linear-gradient(135deg, #2b1b30, #431f42);
+      border: 1px solid rgba(255, 183, 3, 0.5);
+      box-shadow: none;
+    }
+
+    /* Distribución principal */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    /* SECCIÓN TOCADISCOS / VINILO */
+    .deck-panel {
+      background: var(--card);
+      border: 2px solid rgba(255, 183, 3, 0.35);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 30px rgba(255, 46, 136, 0.15);
+      text-align: center;
+      position: relative;
+    }
+    .turntable {
+      position: relative;
+      width: 290px;
+      height: 290px;
+      margin: 10px auto 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #2d222d 0%, #120b12 80%);
+      padding: 14px;
+      box-shadow: inset 0 0 25px #000, 0 0 35px rgba(255, 183, 3, 0.25);
+    }
+    .vinyl {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+      background:
+        repeating-radial-gradient(circle at center, #111 0px, #111 3px, #222 4px, #0b0b0b 6px),
+        conic-gradient(from 45deg, #222, #444, #111, #333, #222);
+      box-shadow: 0 0 0 4px #090909, 0 0 25px rgba(0,0,0,0.9);
+      animation: spin 4.5s linear infinite;
+      animation-play-state: paused;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vinyl.playing { animation-play-state: running; }
+    .vinyl::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.18) 25deg, transparent 60deg, rgba(255,255,255,0.14) 200deg, transparent 240deg);
+      pointer-events: none;
+    }
+    .vinyl-label {
+      width: 42%;
+      height: 42%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff2e88, #ffb703);
+      border: 4px solid #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.5);
+    }
+    .vinyl-label img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .vinyl-label .label-fallback {
+      font-weight: 900;
+      font-size: 0.75rem;
+      color: #111;
+      text-align: center;
+      padding: 6px;
+      line-height: 1.1;
+    }
+    .spindle {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: radial-gradient(circle, #fff, #888);
+      border-radius: 50%;
+      z-index: 3;
+      box-shadow: 0 0 6px #000;
+    }
+    /* Aguja / Brazo */
+    .tonearm {
+      position: absolute;
+      top: -12px;
+      right: -8px;
+      width: 125px;
+      height: 150px;
+      transform-origin: 105px 18px;
+      transform: rotate(-28deg);
+      transition: transform 0.55s cubic-bezier(.2,.8,.2,1);
+      pointer-events: none;
+      z-index: 5;
+    }
+    .tonearm.playing { transform: rotate(8deg); }
+    .tonearm-pivot {
+      position: absolute;
+      right: 4px; top: 4px;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffd166, #8f5b00);
+      border: 3px solid #221;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.7);
+    }
+    .tonearm-bar {
+      position: absolute;
+      right: 19px; top: 22px;
+      width: 8px; height: 110px;
+      background: linear-gradient(90deg, #ddd, #999, #fff);
+      border-radius: 6px;
+      transform: rotate(-38deg);
+      transform-origin: top center;
+      box-shadow: 2px 4px 8px rgba(0,0,0,0.7);
+    }
+    .tonearm-head {
+      position: absolute;
+      left: 16px; bottom: 6px;
+      width: 22px; height: 30px;
+      background: #222;
+      border: 2px solid #ffb703;
+      border-radius: 5px;
+      box-shadow: 0 0 10px rgba(255,183,3,0.5);
+    }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .now-playing {
+      margin: 10px 0 14px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .now-title { font-size: 1.15rem; font-weight: 800; color: var(--neon-amber); }
+    .now-artist { font-size: 0.95rem; color: var(--muted); margin-top: 4px; }
+
+    /* Controles */
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .control-btn {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.2);
+      background: #231221;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .control-btn:hover { border-color: var(--neon-pink); transform: scale(1.08); }
+    .control-btn.active { background: var(--neon-pink); border-color: #fff; box-shadow: 0 0 15px var(--neon-pink); }
+    .control-btn.play-main {
+      width: 64px; height: 64px;
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, var(--neon-pink), #b50f5c);
+      border: 2px solid #fff;
+      box-shadow: 0 0 22px rgba(255, 46, 136, 0.7);
+    }
+    .volume-row {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 10px; font-size: 0.9rem; color: var(--muted);
+    }
+    input[type="range"] { accent-color: var(--neon-pink); width: 140px; }
+
+    /* PANEL DERECHO: LISTAS Y EMISORAS */
+    .library-panel {
+      background: var(--card);
+      border: 2px solid rgba(0, 0, 245, 0.25);
+      border-color: rgba(0, 245, 212, 0.3);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ff2e88, #7b1fa2);
+      border-color: var(--neon-pink);
+      box-shadow: 0 0 15px rgba(255, 46, 136, 0.5);
+    }
+    .search-box {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.4);
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--neon-cyan); box-shadow: 0 0 12px rgba(0,245,212,0.3); }
+
+    .list-container {
+      max-height: 460px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+    .list-container::-webkit-scrollbar { width: 6px; }
+    .list-container::-webkit-scrollbar-thumb { background: var(--neon-pink); border-radius: 10px; }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .item-card:hover {
+      background: rgba(255, 46, 136, 0.16);
+      border-color: var(--neon-pink);
+      transform: translateX(4px);
+    }
+    .item-card.active {
+      background: rgba(0, 245, 212, 0.15);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 15px rgba(0,245,212,0.2);
+    }
+    .item-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .item-thumb {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: #111;
+      border: 2px solid var(--neon-amber);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    .item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .item-text { min-width: 0; }
+    .item-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-sub { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .play-icon-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--neon-pink);
+      color: #fff;
+      font-size: 0.9rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(255,46,136,0.5);
+    }
+
+    /* MODAL CONFIGURACIÓN */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #221020;
+      border: 2px solid var(--neon-cyan);
+      border-radius: 22px;
+      max-width: 520px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 0 40px rgba(0,245,212,0.3);
+    }
+    .modal h2 { color: var(--neon-cyan); margin-bottom: 10px; font-size: 1.3rem; }
+    .modal p { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin-bottom: 12px; }
+    .modal input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: #120812;
+      color: #fff;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">💿 Rockola Playmuni</div>
+    <div class="header-actions">
+      <span id="statusPill" class="status-pill demo">🟡 Modo Demo</span>
+      <button class="btn secondary" onclick="abrirModal()">⚙️ Conectar Google Sheets</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TOCADISCOS -->
+    <section class="deck-panel">
+      <div class="turntable">
+        <div id="vinyl" class="vinyl">
+          <div class="vinyl-label" id="vinylLabel">
+            <div class="label-fallback">ROCKOLA</div>
+          </div>
+          <div class="spindle"></div>
+        </div>
+        <div id="tonearm" class="tonearm">
+          <div class="tonearm-pivot"></div>
+          <div class="tonearm-bar"></div>
+          <div class="tonearm-head"></div>
+        </div>
+      </div>
+
+      <div class="now-playing">
+        <div id="nowTitle" class="now-title">Listo para la fiesta 🎉</div>
+        <div id="nowArtist" class="now-artist">Selecciona una canción o emisora</div>
+      </div>
+
+      <div class="controls">
+        <button class="control-btn" id="btnPrev" title="Anterior" onclick="anterior()">⏮</button>
+        <button class="control-btn play-main" id="btnPlay" title="Reproducir / Pausar" onclick="togglePlay()">▶</button>
+        <button class="control-btn" id="btnNext" title="Siguiente" onclick="siguiente()">⏭</button>
+        <button class="control-btn" id="btnShuffle" title="Aleatorio" onclick="toggleShuffle()">🔀</button>
+        <button class="control-btn" id="btnRepeat" title="Repetir" onclick="toggleRepeat()">🔁</button>
+      </div>
+
+      <div class="volume-row">
+        <span>🔊</span>
+        <input type="range" id="volumeSlider" min="0" max="100" value="85" oninput="cambiarVolumen(this.value)">
+        <span id="volLabel">85%</span>
+      </div>
+    </section>
+
+    <!-- BIBLIOTECA Y EMISORAS -->
+    <section class="library-panel">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabSongs" onclick="cambiarPestana('songs')">💿 Canciones</button>
+        <button class="tab-btn" id="tabRadio" onclick="cambiarPestana('radio')">📻 Emisoras Barranquilla</button>
+      </div>
+
+      <input type="text" id="searchInput" class="search-box" placeholder="🔍 Buscar canción, artista o emisora..." oninput="renderLista()" />
+
+      <div id="listContainer" class="list-container"></div>
+    </section>
+  </main>
+
+  <!-- MODAL PARA PEGAR URL DE APPS SCRIPT -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <h2>Conectar tu hoja playmuni</h2>
+      <p>
+        Pega aquí la URL de tu aplicación web de Google Apps Script (la que termina en <b>/exec</b>).
+        Cada vez que tu familia agregue una fila en Google Sheets, aparecerá aquí automáticamente.
+      </p>
+      <input type="text" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div class="modal-actions">
+        <button class="btn secondary" onclick="usarDemo()">Usar Demo</button>
+        <button class="btn secondary" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn" onclick="guardarUrlYConectar()">Guardar y Sincronizar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reproductor invisible de YouTube y Audio para Radio -->
+  <div id="ytContainer" style="position:fixed; bottom:-999px; left:-999px; width:1px; height:1px;"></div>
+  <audio id="radioAudio" preload="none"></audio>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    // Emisoras de Barranquilla precargadas (si no hay en el Sheets o como base)
+    const RADIOS_DEFAULT = [
+      { nombre: "Bésame Barranquilla", url_stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/BESAME_BARRANQUILLA_SC" },
+      { nombre: "Olímpica Stereo Barranquilla", url_stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/OLP_BARRANQUILLAAAC.aac" },
+      { nombre: "Radio Tiempo Barranquilla 96.1", url_stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/RT_BARRANQUILLAAAC.aac" },
+      { nombre: "Caracol Radio Barranquilla", url_stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/CR_BARRANQ.mp3" },
+      { nombre: "Barranquilla Estéreo", url_stream: "https://stream.zeno.fm/8u9dmttw0ceuv" }
+    ];
+
+    // Canciones demo para que se vea funcionando de inmediato
+    const CANCIONES_DEFAULT = [
+      { titulo: "La Camisa Negra", artista: "Juanes", youtube_id: "kRt2SExAFjg" },
+      { titulo: "La Pollera Colorá", artista: "Wilson Choperena", youtube_id: "8G7g1z2c8wA" },
+      { titulo: "Se Me Perdió La Cadenita", artista: "La Sonora Dinamita", youtube_id: "7b4kG4X4Q8E" }
+    ];
+
+    let canciones = [...CANCIONES_DEFAULT];
+    let radios = [...RADIOS_DEFAULT];
+    let pestanaActual = 'songs';
+    let modoActual = 'none'; // 'youtube' | 'radio'
+    let indiceCancion = 0;
+    let indiceRadio = 0;
+    let shuffle = false;
+    let repeat = false;
+    let ytPlayer = null;
+    let ytReady = false;
+    let volumen = 85;
+
+    const vinylEl = document.getElementById('vinyl');
+    const tonearmEl = document.getElementById('tonearm');
+    const vinylLabelEl = document.getElementById('vinylLabel');
+    const nowTitleEl = document.getElementById('nowTitle');
+    const nowArtistEl = document.getElementById('nowArtist');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnShuffle = document.getElementById('btnShuffle');
+    const btnRepeat = document.getElementById('btnRepeat');
+    const radioAudio = document.getElementById('radioAudio');
+
+    // Inicializar YouTube IFrame API
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player('ytContainer', {
+        height: '1',
+        width: '1',
+        playerVars: { autoplay: 0, controls: 0, playsinline: 1 },
+        events: {
+          'onReady': () => { ytReady = true; ytPlayer.setVolume(volumen); },
+          'onStateChange': onYtStateChange
+        }
+      });
+    }
+
+    function onYtStateChange(event) {
+      if (event.data === YT.PlayerState.ENDED) {
+        if (repeat) {
+          ytPlayer.seekTo(0);
+          ytPlayer.playVideo();
+        } else {
+          siguiente();
+        }
+      }
+      if (event.data === YT.PlayerState.PLAYING) {
+        setEstadoVisual(true, 'youtube');
+      }
+      if (event.data === YT.PlayerState.PAUSED) {
+        setEstadoVisual(false, 'youtube');
+      }
+    }
+
+    function setEstadoVisual(reproduciendo, tipo) {
+      if (reproduciendo) {
+        vinylEl.classList.add('playing');
+        tonearmEl.classList.add('playing');
+        btnPlay.textContent = '⏸';
+      } else {
+        vinylEl.classList.remove('playing');
+        tonearmEl.classList.remove('playing');
+        btnPlay.textContent = '▶';
+      }
+    }
+
+    // Reproducir canción de YouTube
+    function reproducirCancion(index) {
+      if (!canciones.length) return;
+      pausarRadio();
+      indiceCancion = (index + canciones.length) % canciones.length;
+      const c = canciones[indiceCancion];
+      if (!c.youtube_id) return;
+
+      modoActual = 'youtube';
+      nowTitleEl.textContent = c.titulo || 'Canción';
+      nowArtistEl.textContent = c.artista || 'YouTube';
+
+      // Miniatura en el centro del vinilo
+      vinylLabelEl.innerHTML = `<img src="https://img.youtube.com/vi/${c.youtube_id}/mqdefault.jpg" alt="portada" onerror="this.parentNode.innerHTML='<div class=&quot;label-fallback&quot;>🎵</div>'" />`;
+
+      if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+        ytPlayer.loadVideoById(c.youtube_id);
+        ytPlayer.setVolume(volumen);
+        ytPlayer.playVideo();
+        setEstadoVisual(true, 'youtube');
+      }
+      renderLista();
+    }
+
+    // Reproducir emisora online
+    function reproducirRadio(index) {
+      if (!radios.length) return;
+      indiceRadio = (index + radios.length) % radios.length;
+      const r = radios[indiceRadio];
+
+      // Pausar YouTube si estaba sonando
+      if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+        ytPlayer.pauseVideo();
+      }
+
+      modoActual = 'radio';
+      nowTitleEl.textContent = '📻 ' + (r.nombre || 'Emisora en vivo');
+      nowArtistEl.textContent = 'Transmisión en vivo';
+      vinylLabelEl.innerHTML = `<div class="label-fallback">📻 EN VIVO</div>`;
+
+      radioAudio.src = r.url_stream;
+      radioAudio.volume = volumen / 100;
+      radioAudio.play().then(() => {
+        setEstadoVisual(true, 'radio');
+      }).catch(err => {
+        alert('No se pudo conectar la emisora. Verifica el enlace o intenta con otra.');
+        setEstadoVisual(false, 'radio');
+      });
+      renderLista();
+    }
+
+    function pausarRadio() {
+      if (!radioAudio.paused) {
+        radioAudio.pause();
+      }
+    }
+
+    function togglePlay() {
+      if (modoActual === 'youtube' && ytReady && ytPlayer) {
+        const state = ytPlayer.getPlayerState();
+        if (state === YT.PlayerState.PLAYING) {
+          ytPlayer.pauseVideo();
+        } else {
+          ytPlayer.playVideo();
+        }
+      } else if (modoActual === 'radio') {
+        if (radioAudio.paused) {
+          radioAudio.play();
+          setEstadoVisual(true, 'radio');
+        } else {
+          radioAudio.pause();
+          setEstadoVisual(false, 'radio');
+        }
+      } else {
+        // Si aún no se ha elegido nada, reproducir la primera canción
+        if (pestanaActual === 'radio' && radios.length) reproducirRadio(0);
+        else if (canciones.length) reproducirCancion(0);
+      }
+    }
+
+    function siguiente() {
+      if (modoActual === 'radio') {
+        reproducirRadio(indiceRadio + 1);
+        return;
+      }
+      if (!canciones.length) return;
+      if (shuffle) {
+        let rnd = Math.floor(Math.random() * canciones.length);
+        if (canciones.length > 1 && rnd === indiceCancion) rnd = (rnd + 1) % canciones.length;
+        reproducirCancion(rnd);
+      } else {
+        reproducirCancion(indiceCancion + 1);
+      }
+    }
+
+    function anterior() {
+      if (modoActual === 'radio') {
+        reproducirRadio(indiceRadio - 1);
+        return;
+      }
+      reproducirCancion(indiceCancion - 1);
+    }
+
+    function toggleShuffle() {
+      shuffle = !shuffle;
+      btnShuffle.classList.toggle('active', shuffle);
+    }
+
+    function toggleRepeat() {
+      repeat = !repeat;
+      btnRepeat.classList.toggle('active', repeat);
+    }
+
+    function cambiarVolumen(val) {
+      volumen = Number(val);
+      document.getElementById('volLabel').textContent = volumen + '%';
+      if (ytReady && ytPlayer && typeof ytPlayer.setVolume === 'function') {
+        ytPlayer.setVolume(volumen);
+      }
+      radioAudio.volume = volumen / 100;
+    }
+
+    function cambiarPestana(tab) {
+      pestanaActual = tab;
+      document.getElementById('tabSongs').classList.toggle('active', tab === 'songs');
+      document.getElementById('tabRadio').classList.toggle('active', tab === 'radio');
+      document.getElementById('searchInput').placeholder = tab === 'songs'
+        ? '🔍 Buscar canción o artista...'
+        : '🔍 Buscar emisora...';
+      renderLista();
+    }
+
+    function renderLista() {
+      const cont = document.getElementById('listContainer');
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      cont.innerHTML = '';
+
+      if (pestanaActual === 'songs') {
+        canciones.forEach((c, idx) => {
+          const texto = `${c.titulo} ${c.artista}`.toLowerCase();
+          if (q && !texto.includes(q)) return;
+          const card = document.createElement('div');
+          card.className = 'item-card' + (modoActual === 'youtube' && indiceCancion === idx ? ' active' : '');
+          card.onclick = () => reproducirCancion(idx);
+          card.innerHTML = `
+            <div class="item-info">
+              <div class="item-thumb">
+                ${c.youtube_id ? `<img src="https://img.youtube.com/vi/${c.youtube_id}/default.jpg" />` : '🎵'}
+              </div>
+              <div class="item-text">
+                <div class="item-title">${c.titulo || 'Sin título'}</div>
+                <div class="item-sub">${c.artista || 'Artista desconocido'}</div>
+              </div>
+            </div>
+            <button class="play-icon-btn">▶</button>
+          `;
+          cont.appendChild(card);
+        });
+      } else {
+        radios.forEach((r, idx) => {
+          const texto = (r.nombre || '').toLowerCase();
+          if (q && !texto.includes(q)) return;
+          const card = document.createElement('div');
+          card.className = 'item-card' + (modoActual === 'radio' && indiceRadio === idx ? ' active' : '');
+          card.onclick = () => reproducirRadio(idx);
+          card.innerHTML = `
+            <div class="item-info">
+              <div class="item-thumb">📻</div>
+              <div class="item-text">
+                <div class="item-title">${r.nombre || 'Emisora'}</div>
+                <div class="item-sub">🔴 En vivo · Sin anuncios de terceros</div>
+              </div>
+            </div>
+            <button class="play-icon-btn">▶</button>
+          `;
+          cont.appendChild(card);
+        });
+      }
+    }
+
+    // CONEXIÓN CON GOOGLE SHEETS (JSONP)
+    function cargarDesdeSheets(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'playmuniCb_' + Date.now();
+        window[cbName] = function(data) {
+          delete window[cbName];
+          script.remove();
+          resolve(data);
+        };
+        const script = document.createElement('script');
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = url + sep + 'callback=' + cbName + '&t=' + Date.now();
+        script.onerror = function() {
+          delete window[cbName];
+          script.remove();
+          reject(new Error('Error de conexión'));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    async function sincronizar() {
+      const url = localStorage.getItem('playmuni_sheet_url');
+      const pill = document.getElementById('statusPill');
+      if (!url) {
+        pill.textContent = '🟡 Modo Demo';
+        pill.className = 'status-pill demo';
+        return;
+      }
+      pill.textContent = '🔄 Sincronizando...';
+      try {
+        const data = await cargarDesdeSheets(url);
+        if (data && data.ok) {
+          if (Array.isArray(data.canciones) && data.canciones.length) {
+            canciones = data.canciones;
+          }
+          if (Array.isArray(data.radios) && data.radios.length) {
+            // Combinar radios del sheet con las de Barranquilla por defecto sin duplicar
+            const combinadas = [...data.radios];
+            RADIOS_DEFAULT.forEach(def => {
+              if (!combinadas.some(r => r.url_stream === def.url_stream)) combinadas.push(def);
+            });
+            radios = combinadas;
+          }
+          pill.textContent = `🟢 Conectado (${canciones.length} canciones)`;
+          pill.className = 'status-pill connected';
+          renderLista();
+        } else {
+          throw new Error('Respuesta inválida');
+        }
+      } catch (e) {
+        pill.textContent = '🔴 Error de conexión';
+        pill.className = 'status-pill';
+      }
+    }
+
+    function abrirModal() {
+      const input = document.getElementById('sheetUrlInput');
+      input.value = localStorage.getItem('playmuni_sheet_url') || '';
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function cerrarModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function guardarUrlYConectar() {
+      const url = document.getElementById('sheetUrlInput').value.trim();
+      if (!url) {
+        alert('Pega la URL que termina en /exec');
+        return;
+      }
+      localStorage.setItem('playmuni_sheet_url', url);
+      cerrarModal();
+      sincronizar();
+    }
+
+    function usarDemo() {
+      localStorage.removeItem('playmuni_sheet_url');
+      canciones = [...CANCIONES_DEFAULT];
+      radios = [...RADIOS_DEFAULT];
+      cerrarModal();
+      sincronizar();
+      renderLista();
+    }
+
+    // Inicio
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLista();
+      sincronizar();
+      // Si no hay URL guardada, abrir modal automáticamente la primera vez
+      if (!localStorage.getItem('playmuni_sheet_url')) {
+        abrirModal();
+      }
+    });
+  </script>
+</body>
+</html>
