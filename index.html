@@ -42,29 +42,17 @@
       padding: 18px;
     }
     header {
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+      width: 100%; max-width: 1200px; margin: 0 auto 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
       background: linear-gradient(90deg, #02040c, #071233, #02040c);
-      border: 2px solid var(--royal);
-      border-radius: 20px;
-      padding: 14px 20px;
+      border: 2px solid var(--royal); border-radius: 20px; padding: 14px 20px;
       box-shadow: 0 0 28px var(--royal-glow), inset 0 0 18px rgba(0, 34, 255, 0.15);
     }
     .brand {
-      font-size: clamp(1.15rem, 5vw, 1.6rem);
-      font-weight: 900;
-      letter-spacing: clamp(1px, 1vw, 3px);
-      text-transform: uppercase;
+      font-size: clamp(1.15rem, 5vw, 1.6rem); font-weight: 900;
+      letter-spacing: clamp(1px, 1vw, 3px); text-transform: uppercase;
       background: linear-gradient(90deg, #4d6bff, #00e5ff, #0022ff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      white-space: nowrap;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap;
     }
     .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 100%; }
     .status-pill {
@@ -188,9 +176,58 @@
     .search-box {
       width: 100%; padding: 12px 14px; border-radius: 14px;
       border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.5);
-      color: #fff; font-size: 16px; margin-bottom: 12px; outline: none;
+      color: #fff; font-size: 16px; margin-bottom: 10px; outline: none;
     }
     .search-box:focus { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,229,255,0.3); }
+
+    /* ====== FILTRO DE GÉNEROS ====== */
+    .genre-filter {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 2px 8px;
+      margin-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .genre-filter::-webkit-scrollbar { display: none; }
+    .genre-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .genre-chip:hover { border-color: var(--royal-soft); }
+    .genre-chip.active {
+      background: linear-gradient(135deg, #0022ff, #00127a);
+      border-color: var(--royal-soft);
+      box-shadow: 0 0 12px var(--royal-glow);
+    }
+    .genre-chip.all {
+      background: rgba(0,229,255,0.12);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .genre-chip.all.active {
+      background: var(--cyan);
+      color: #000;
+      border-color: var(--cyan);
+    }
+    .genre-filter-info {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: none;
+    }
+    .genre-filter-info.show { display: block; }
+
     .error-banner {
       display: none; margin-bottom: 10px; padding: 10px 12px; border-radius: 12px;
       background: rgba(255, 77, 77, 0.15); border: 1px solid #ff4d4d;
@@ -285,6 +322,7 @@
       .item-thumb { width: 38px; height: 38px; }
       .queue-icon-btn, .play-icon-btn, .remove-icon-btn, .fav-icon-btn { width: 30px; height: 30px; font-size: 0.76rem; }
       .list-container { max-height: 52vh; }
+      .genre-chip { font-size: 0.74rem; padding: 6px 10px; }
     }
   </style>
 </head>
@@ -360,6 +398,8 @@
       </div>
       <div id="errorBanner" class="error-banner"></div>
       <input type="text" id="searchInput" class="search-box" placeholder="🔍 Buscar por canción, artista o género..." />
+      <div id="genreFilter" class="genre-filter"></div>
+      <div id="genreFilterInfo" class="genre-filter-info"></div>
       <div id="queueHeader" class="queue-header" style="display:none;">
         <span id="queueInfo">0 canciones en cola</span>
         <button class="btn secondary" onclick="vaciarCola()">🧹 Vaciar cola</button>
@@ -432,11 +472,14 @@
     const CACHE_KEY_CANCIONES = 'playmuni_cache_canciones_v1';
     const CACHE_KEY_RADIOS = 'playmuni_cache_radios_v1';
     const FAV_KEY = 'playmuni_favoritos_v1';
+    const GENRE_FILTER_KEY = 'playmuni_generos_filtro_v1';
 
     let canciones = [...CANCIONES_DEFAULT];
     let radios = [...RADIOS_DEFAULT];
     let cola = [];
     let favoritos = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
+    let generosFiltrados = new Set();
+    try { generosFiltrados = new Set(JSON.parse(localStorage.getItem(GENRE_FILTER_KEY) || '[]')); } catch (e) { generosFiltrados = new Set(); }
     let noReproducibles = new Set();
     let pestanaActual = 'songs';
     let modoActual = 'none';
@@ -465,6 +508,8 @@
     const listContainer = document.getElementById('listContainer');
     const searchInputEl = document.getElementById('searchInput');
     const statusPillEl = document.getElementById('statusPill');
+    const genreFilterEl = document.getElementById('genreFilter');
+    const genreFilterInfoEl = document.getElementById('genreFilterInfo');
 
     function escHtml(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -521,6 +566,9 @@
     function guardarFavoritos() {
       try { localStorage.setItem(FAV_KEY, JSON.stringify([...favoritos])); } catch (e) {}
     }
+    function guardarGenerosFiltro() {
+      try { localStorage.setItem(GENRE_FILTER_KEY, JSON.stringify([...generosFiltrados])); } catch (e) {}
+    }
     function mostrarError(msg) {
       errorBanner.textContent = msg;
       errorBanner.classList.toggle('show', !!msg);
@@ -545,7 +593,85 @@
       }
     }
 
-    /* ===== MEDIA SESSION (para emisoras de radio, sí funciona en background) ===== */
+    /* ===== FILTRO DE GÉNEROS ===== */
+    function getBaseListaActual() {
+      if (pestanaActual === 'favs') return canciones.filter(c => favoritos.has(c.youtube_id));
+      return canciones;
+    }
+    function getGenerosDisponibles(baseList) {
+      const set = new Set();
+      (baseList || canciones).forEach(c => {
+        const g = (c.genero || '').trim();
+        if (g) set.add(g);
+      });
+      return [...set].sort((a, b) => a.localeCompare(b, 'es'));
+    }
+    function cancionPasaFiltro(c) {
+      if (generosFiltrados.size === 0) return true;
+      const g = (c.genero || '').trim();
+      return g && generosFiltrados.has(g);
+    }
+    function getListaVisible() {
+      return canciones.filter(cancionPasaFiltro);
+    }
+    function renderGenreChips() {
+      if (!genreFilterEl) return;
+      if (pestanaActual !== 'songs' && pestanaActual !== 'favs') {
+        genreFilterEl.style.display = 'none';
+        genreFilterInfoEl.classList.remove('show');
+        return;
+      }
+      genreFilterEl.style.display = 'flex';
+
+      const base = getBaseListaActual();
+      const generos = getGenerosDisponibles(base);
+
+      // Limpiar filtros de géneros que ya no existen en la base
+      let cambio = false;
+      [...generosFiltrados].forEach(g => {
+        if (!generos.includes(g)) { generosFiltrados.delete(g); cambio = true; }
+      });
+      if (cambio) guardarGenerosFiltro();
+
+      genreFilterEl.innerHTML = '';
+
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = 'genre-chip all' + (generosFiltrados.size === 0 ? ' active' : '');
+      allChip.textContent = 'Todas';
+      allChip.onclick = () => {
+        generosFiltrados.clear();
+        guardarGenerosFiltro();
+        renderLista();
+      };
+      genreFilterEl.appendChild(allChip);
+
+      generos.forEach(g => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'genre-chip' + (generosFiltrados.has(g) ? ' active' : '');
+        chip.textContent = g;
+        chip.onclick = () => {
+          if (generosFiltrados.has(g)) generosFiltrados.delete(g);
+          else generosFiltrados.add(g);
+          guardarGenerosFiltro();
+          renderLista();
+        };
+        genreFilterEl.appendChild(chip);
+      });
+
+      // Info de conteo
+      const total = base.length;
+      const visibles = base.filter(cancionPasaFiltro).length;
+      if (generosFiltrados.size > 0) {
+        genreFilterInfoEl.textContent = 'Mostrando ' + visibles + ' de ' + total + ' canciones · Géneros activos: ' + [...generosFiltrados].join(', ');
+        genreFilterInfoEl.classList.add('show');
+      } else {
+        genreFilterInfoEl.classList.remove('show');
+      }
+    }
+
+    /* ===== MEDIA SESSION ===== */
     function actualizarMediaSession(titulo, artista, artwork) {
       if (!('mediaSession' in navigator)) return;
       try {
@@ -618,14 +744,12 @@
     function onYtError(event) {
       const code = event && event.data;
       if (code === 150 || code === 100 || code === 101) {
-        if (cancionActual && cancionActual.youtube_id) {
-          noReproducibles.add(cancionActual.youtube_id);
-        }
+        if (cancionActual && cancionActual.youtube_id) noReproducibles.add(cancionActual.youtube_id);
         mostrarToast('⚠️ Esa canción no permite reproducción aquí. Saltando...');
         setEstadoVisual(false);
         setTimeout(() => {
           if (!reproducirSiguienteDeCola()) {
-            if (canciones.length > 1) siguiente();
+            if (getListaVisible().length > 1) siguiente();
           }
         }, 400);
       } else {
@@ -658,6 +782,11 @@
       if (!canciones.length) return;
       indiceCancion = (index + canciones.length) % canciones.length;
       reproducirObjeto(canciones[indiceCancion]);
+    }
+    function reproducirPorYoutubeId(ytId) {
+      if (!ytId) return;
+      const idx = canciones.findIndex(c => c.youtube_id === ytId);
+      if (idx >= 0) reproducirCancion(idx);
     }
     function reproducirSiguienteDeCola() {
       if (!cola.length) return false;
@@ -727,6 +856,7 @@
       updateActiveStates();
     }
     function pausarRadio() { if (!radioAudio.paused) radioAudio.pause(); }
+
     function togglePlay() {
       if (modoActual === 'youtube') {
         if (ytReady && ytPlayer) {
@@ -740,24 +870,48 @@
       } else {
         if (!reproducirSiguienteDeCola()) {
           if (pestanaActual === 'radio' && radios.length) reproducirRadio(0);
-          else if (canciones.length) reproducirCancion(0);
+          else {
+            const lista = getListaVisible();
+            if (lista.length) reproducirPorYoutubeId(lista[0].youtube_id);
+          }
         }
       }
     }
+
     function siguiente() {
       if (modoActual === 'radio') { reproducirRadio(indiceRadio + 1); return; }
       if (reproducirSiguienteDeCola()) return;
-      if (!canciones.length) return;
+      const lista = getListaVisible();
+      if (!lista.length) {
+        mostrarToast('⚠️ No hay canciones con el filtro actual');
+        return;
+      }
       if (shuffle) {
-        let rnd = Math.floor(Math.random() * canciones.length);
-        if (canciones.length > 1 && rnd === indiceCancion) rnd = (rnd + 1) % canciones.length;
-        reproducirCancion(rnd);
-      } else reproducirCancion((indiceCancion < 0 ? 0 : indiceCancion) + 1);
+        let rnd = Math.floor(Math.random() * lista.length);
+        if (lista.length > 1 && cancionActual && lista[rnd].youtube_id === cancionActual.youtube_id) {
+          rnd = (rnd + 1) % lista.length;
+        }
+        reproducirPorYoutubeId(lista[rnd].youtube_id);
+      } else {
+        let curIdx = -1;
+        if (cancionActual) curIdx = lista.findIndex(c => c.youtube_id === cancionActual.youtube_id);
+        const nextIdx = (curIdx + 1) % lista.length;
+        reproducirPorYoutubeId(lista[nextIdx].youtube_id);
+      }
     }
+
     function anterior() {
       if (modoActual === 'radio') { reproducirRadio(indiceRadio - 1); return; }
-      reproducirCancion((indiceCancion < 0 ? 0 : indiceCancion) - 1);
+      const lista = getListaVisible();
+      if (!lista.length) { mostrarToast('⚠️ No hay canciones con el filtro actual'); return; }
+      let curIdx = -1;
+      if (cancionActual) curIdx = lista.findIndex(c => c.youtube_id === cancionActual.youtube_id);
+      let prevIdx;
+      if (curIdx === -1) prevIdx = lista.length - 1;
+      else prevIdx = (curIdx - 1 + lista.length) % lista.length;
+      reproducirPorYoutubeId(lista[prevIdx].youtube_id);
     }
+
     function toggleShuffle() { shuffle = !shuffle; btnShuffle.classList.toggle('active', shuffle); }
     function toggleRepeat() { repeat = !repeat; btnRepeat.classList.toggle('active', repeat); }
     function cambiarVolumen(val) {
@@ -803,15 +957,20 @@
       const frag = document.createDocumentFragment();
       let rendered = 0;
 
+      renderGenreChips();
+
       if (pestanaActual === 'songs' || pestanaActual === 'favs') {
-        const base = pestanaActual === 'favs'
-          ? canciones.filter(c => favoritos.has(c.youtube_id))
-          : canciones;
+        const base = getBaseListaActual();
         if (!base.length) {
           listContainer.innerHTML = '<div class="empty-msg">' + (pestanaActual === 'favs' ? 'No tienes favoritas todavía. Toca ⭐ en una canción.' : 'No hay canciones todavía. Toca ➕ Agregar.') + '</div>';
           return;
         }
-        base.forEach((c) => {
+        let filtradas = base.filter(cancionPasaFiltro);
+        if (generosFiltrados.size > 0 && !filtradas.length) {
+          listContainer.innerHTML = '<div class="empty-msg">Ninguna canción coincide con los géneros seleccionados.<br>Toca <b>Todas</b> o cambia el filtro arriba.</div>';
+          return;
+        }
+        filtradas.forEach((c) => {
           const idx = canciones.findIndex(x => x.youtube_id === c.youtube_id);
           const texto = (c.titulo + ' ' + c.artista + ' ' + (c.genero || '')).toLowerCase();
           if (q && !texto.includes(q)) return;
