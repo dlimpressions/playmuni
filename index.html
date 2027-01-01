@@ -63,6 +63,7 @@
     .status-pill.connected { border-color: var(--cyan); color: var(--cyan); }
     .status-pill.demo { border-color: var(--amber); color: var(--amber); }
     .status-pill.error { border-color: #ff4d4d; color: #ff8080; }
+    .status-pill.servi { border-color: #7d95ff; color: #7d95ff; }
     button.btn {
       cursor: pointer; border: none; border-radius: 12px; padding: 9px 13px;
       font-weight: 700; font-size: 0.85rem; transition: transform 0.15s, box-shadow 0.15s;
@@ -162,8 +163,9 @@
       background: var(--card); border: 2px solid rgba(0, 34, 255, 0.45);
       border-radius: 26px; padding: 18px; box-shadow: 0 15px 40px rgba(0,0,0,0.8);
     }
-    .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .tab-btn {
+      flex: 1 1 70px;
       padding: 10px 4px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.12);
       background: rgba(255,255,255,0.04); color: #fff; font-weight: 800;
       cursor: pointer; font-size: clamp(0.65rem, 2.4vw, 0.85rem);
@@ -180,52 +182,24 @@
     }
     .search-box:focus { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,229,255,0.3); }
 
-    /* ====== FILTRO DE GÉNEROS ====== */
     .genre-filter {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 2px 2px 8px;
-      margin-bottom: 6px;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; margin-bottom: 6px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
     .genre-filter::-webkit-scrollbar { display: none; }
     .genre-chip {
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.05);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: all 0.15s;
+      padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05); color: #fff; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.15s;
     }
     .genre-chip:hover { border-color: var(--royal-soft); }
     .genre-chip.active {
       background: linear-gradient(135deg, #0022ff, #00127a);
-      border-color: var(--royal-soft);
-      box-shadow: 0 0 12px var(--royal-glow);
+      border-color: var(--royal-soft); box-shadow: 0 0 12px var(--royal-glow);
     }
-    .genre-chip.all {
-      background: rgba(0,229,255,0.12);
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-    .genre-chip.all.active {
-      background: var(--cyan);
-      color: #000;
-      border-color: var(--cyan);
-    }
-    .genre-filter-info {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-      display: none;
-    }
+    .genre-chip.all { background: rgba(0,229,255,0.12); border-color: var(--cyan); color: var(--cyan); }
+    .genre-chip.all.active { background: var(--cyan); color: #000; border-color: var(--cyan); }
+    .genre-filter-info { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; display: none; }
     .genre-filter-info.show { display: block; }
 
     .error-banner {
@@ -277,6 +251,51 @@
     .fav-icon-btn { background: rgba(255, 183, 3, 0.1); border: 1px solid rgba(255, 183, 3, 0.5); color: #ffb703; font-size: 1rem; }
     .fav-icon-btn.active { background: #ffb703; color: #000; box-shadow: 0 0 12px rgba(255,183,3,0.6); }
     .empty-msg { text-align: center; color: var(--muted); padding: 20px; font-size: 0.9rem; }
+
+    /* ===== SERVI-MUNI ===== */
+    .servi-panel { padding: 4px 2px 10px; }
+    .servi-panel h3 { color: #7d95ff; margin-bottom: 8px; font-size: 1.1rem; }
+    .servi-panel p { color: var(--muted); font-size: 0.85rem; line-height: 1.4; margin-bottom: 10px; }
+    .servi-box {
+      background: rgba(0,0,0,0.35); border: 1px solid rgba(0,34,255,0.35);
+      border-radius: 16px; padding: 12px; margin-bottom: 12px;
+    }
+    .servi-box h4 { color: #cfe0ff; font-size: 0.95rem; margin-bottom: 4px; }
+    .servi-box p { font-size: 0.78rem; margin-bottom: 8px; }
+    .servi-box label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .servi-box input {
+      width: 100%; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+      background: #000; color: #fff; font-size: 16px; margin-bottom: 8px;
+      text-transform: uppercase; letter-spacing: 2px; text-align: center; font-weight: 800;
+    }
+    .servi-btn {
+      width: 100%; cursor: pointer; border: none; border-radius: 12px; padding: 11px;
+      font-weight: 800; font-size: 0.9rem; color: #fff;
+      background: linear-gradient(135deg, #0022ff, #00127a);
+      box-shadow: 0 4px 16px var(--royal-glow);
+    }
+    .servi-btn.secondary {
+      background: linear-gradient(135deg, #0a1024, #101a3a);
+      border: 1px solid rgba(0,34,255,0.55); box-shadow: none;
+    }
+    .servi-btn.danger {
+      background: linear-gradient(135deg, #b00020, #700014); box-shadow: none;
+    }
+    .servi-code {
+      font-size: 2rem; font-weight: 900; letter-spacing: 8px; color: var(--cyan);
+      text-align: center; margin: 10px 0; text-shadow: 0 0 18px rgba(0,229,255,0.6);
+    }
+    .servi-status { font-size: 0.82rem; margin-bottom: 8px; color: var(--amber); word-break: break-word; }
+    .servi-status.ok { color: var(--cyan); }
+    .servi-status.err { color: #ff8080; }
+    .servi-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .servi-actions .servi-btn { flex: 1 1 auto; width: auto; }
+    .servi-now {
+      margin-top: 8px; padding: 10px; border-radius: 12px;
+      background: rgba(0,34,255,0.12); border: 1px solid rgba(0,34,255,0.35);
+      font-size: 0.82rem; color: #cfe0ff; word-break: break-word;
+    }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none;
       align-items: center; justify-content: center; z-index: 100; padding: 12px; overflow-y: auto;
@@ -330,6 +349,7 @@
   <header>
     <div class="brand">💿 Rockola Playmuni</div>
     <div class="header-actions">
+      <span id="serviPill" class="status-pill servi" style="display:none;"></span>
       <span id="statusPill" class="status-pill demo">🟡 Modo Demo</span>
       <button class="btn add-btn" onclick="abrirModalAgregar()">➕ Agregar</button>
       <button class="btn secondary" onclick="sincronizar(true)">🔄</button>
@@ -370,7 +390,7 @@
       </div>
 
       <div class="now-playing">
-        <div id="nowTitle" class="now-title">⭐ MUNIVE ⭐</div>
+        <div id="nowTitle" class="now-title">Listo para la fiesta 🎉</div>
         <div id="nowArtist" class="now-artist">Selecciona una canción o emisora</div>
       </div>
 
@@ -378,6 +398,7 @@
         <button class="control-btn" onclick="anterior()" title="Anterior">⏮</button>
         <button class="control-btn play-main" id="btnPlay" onclick="togglePlay()" title="Reproducir/Pausar">▶</button>
         <button class="control-btn" onclick="siguiente()" title="Siguiente">⏭</button>
+        <button class="control-btn" id="btnCrossfade" onclick="toggleEmpalme()" title="Empalme suave (fade)">🎚️</button>
         <button class="control-btn" id="btnShuffle" onclick="toggleShuffle()" title="Aleatorio">🔀</button>
         <button class="control-btn" id="btnRepeat" onclick="toggleRepeat()" title="Repetir">🔁</button>
       </div>
@@ -395,6 +416,7 @@
         <button class="tab-btn" id="tabFavs" onclick="cambiarPestana('favs')">⭐ Favoritas (0)</button>
         <button class="tab-btn" id="tabQueue" onclick="cambiarPestana('queue')">⏳ Cola (0)</button>
         <button class="tab-btn" id="tabRadio" onclick="cambiarPestana('radio')">📻 Emisoras</button>
+        <button class="tab-btn" id="tabServi" onclick="cambiarPestana('servi')">📡 Servimuni</button>
       </div>
       <div id="errorBanner" class="error-banner"></div>
       <input type="text" id="searchInput" class="search-box" placeholder="🔍 Buscar por canción, artista o género..." />
@@ -473,6 +495,8 @@
     const CACHE_KEY_RADIOS = 'playmuni_cache_radios_v1';
     const FAV_KEY = 'playmuni_favoritos_v1';
     const GENRE_FILTER_KEY = 'playmuni_generos_filtro_v1';
+    const EMPALME_KEY = 'playmuni_empalme_v1';
+    const SERVI_ROOM_KEY = 'playmuni_servi_room_v1';
 
     let canciones = [...CANCIONES_DEFAULT];
     let radios = [...RADIOS_DEFAULT];
@@ -495,6 +519,28 @@
     let addDebounce = null;
     let searchDebounce = null;
 
+    /* ===== EMPALME ===== */
+    let empalmeActivo = localStorage.getItem(EMPALME_KEY) === 'on';
+    const FADE_OUT_SECONDS = 5;
+    const FADE_IN_MS = 900;
+    let fadeMonitorTimer = null;
+    let fadeInTimer = null;
+    let needsFadeIn = false;
+
+    /* ===== SERVI-MUNI ===== */
+    let mqttClient = null;
+    let serviRole = 'off'; // 'off' | 'host' | 'controller'
+    let serviRoom = '';
+    let serviId = '';
+    let serviConnected = false;
+    let serviEstadoRemoto = null;
+    let serviLastStateAt = 0;
+    let serviBroadcastTimer = null;
+    let serviHeartbeatTimer = null;
+    let serviUiTimer = null;
+    let serviControllers = new Map();
+    let mqttScriptLoaded = false;
+
     const vinylEl = document.getElementById('vinyl');
     const tonearmGroup = document.getElementById('tonearmGroup');
     const vinylLabelEl = document.getElementById('vinylLabel');
@@ -503,11 +549,13 @@
     const btnPlay = document.getElementById('btnPlay');
     const btnShuffle = document.getElementById('btnShuffle');
     const btnRepeat = document.getElementById('btnRepeat');
+    const btnCrossfade = document.getElementById('btnCrossfade');
     const radioAudio = document.getElementById('radioAudio');
     const errorBanner = document.getElementById('errorBanner');
     const listContainer = document.getElementById('listContainer');
     const searchInputEl = document.getElementById('searchInput');
     const statusPillEl = document.getElementById('statusPill');
+    const serviPillEl = document.getElementById('serviPill');
     const genreFilterEl = document.getElementById('genreFilter');
     const genreFilterInfoEl = document.getElementById('genreFilterInfo');
 
@@ -566,678 +614,4 @@
     function guardarFavoritos() {
       try { localStorage.setItem(FAV_KEY, JSON.stringify([...favoritos])); } catch (e) {}
     }
-    function guardarGenerosFiltro() {
-      try { localStorage.setItem(GENRE_FILTER_KEY, JSON.stringify([...generosFiltrados])); } catch (e) {}
-    }
-    function mostrarError(msg) {
-      errorBanner.textContent = msg;
-      errorBanner.classList.toggle('show', !!msg);
-    }
-    function mostrarToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg; t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2600);
-    }
-    function actualizarBadgeCola() {
-      const tabQueue = document.getElementById('tabQueue');
-      if (tabQueue) tabQueue.textContent = '⏳ Cola (' + cola.length + ')';
-      const tabFavs = document.getElementById('tabFavs');
-      if (tabFavs) tabFavs.textContent = '⭐ Favoritas (' + favoritos.size + ')';
-      const qh = document.getElementById('queueHeader');
-      if (qh) {
-        if (pestanaActual === 'queue') {
-          qh.style.display = 'flex';
-          const qi = document.getElementById('queueInfo');
-          if (qi) qi.textContent = cola.length === 0 ? 'La cola está vacía' : cola.length + (cola.length === 1 ? ' canción en cola' : ' canciones en cola');
-        } else qh.style.display = 'none';
-      }
-    }
-
-    /* ===== FILTRO DE GÉNEROS ===== */
-    function getBaseListaActual() {
-      if (pestanaActual === 'favs') return canciones.filter(c => favoritos.has(c.youtube_id));
-      return canciones;
-    }
-    function getGenerosDisponibles(baseList) {
-      const set = new Set();
-      (baseList || canciones).forEach(c => {
-        const g = (c.genero || '').trim();
-        if (g) set.add(g);
-      });
-      return [...set].sort((a, b) => a.localeCompare(b, 'es'));
-    }
-    function cancionPasaFiltro(c) {
-      if (generosFiltrados.size === 0) return true;
-      const g = (c.genero || '').trim();
-      return g && generosFiltrados.has(g);
-    }
-    function getListaVisible() {
-      return canciones.filter(cancionPasaFiltro);
-    }
-    function renderGenreChips() {
-      if (!genreFilterEl) return;
-      if (pestanaActual !== 'songs' && pestanaActual !== 'favs') {
-        genreFilterEl.style.display = 'none';
-        genreFilterInfoEl.classList.remove('show');
-        return;
-      }
-      genreFilterEl.style.display = 'flex';
-
-      const base = getBaseListaActual();
-      const generos = getGenerosDisponibles(base);
-
-      // Limpiar filtros de géneros que ya no existen en la base
-      let cambio = false;
-      [...generosFiltrados].forEach(g => {
-        if (!generos.includes(g)) { generosFiltrados.delete(g); cambio = true; }
-      });
-      if (cambio) guardarGenerosFiltro();
-
-      genreFilterEl.innerHTML = '';
-
-      const allChip = document.createElement('button');
-      allChip.type = 'button';
-      allChip.className = 'genre-chip all' + (generosFiltrados.size === 0 ? ' active' : '');
-      allChip.textContent = 'Todas';
-      allChip.onclick = () => {
-        generosFiltrados.clear();
-        guardarGenerosFiltro();
-        renderLista();
-      };
-      genreFilterEl.appendChild(allChip);
-
-      generos.forEach(g => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'genre-chip' + (generosFiltrados.has(g) ? ' active' : '');
-        chip.textContent = g;
-        chip.onclick = () => {
-          if (generosFiltrados.has(g)) generosFiltrados.delete(g);
-          else generosFiltrados.add(g);
-          guardarGenerosFiltro();
-          renderLista();
-        };
-        genreFilterEl.appendChild(chip);
-      });
-
-      // Info de conteo
-      const total = base.length;
-      const visibles = base.filter(cancionPasaFiltro).length;
-      if (generosFiltrados.size > 0) {
-        genreFilterInfoEl.textContent = 'Mostrando ' + visibles + ' de ' + total + ' canciones · Géneros activos: ' + [...generosFiltrados].join(', ');
-        genreFilterInfoEl.classList.add('show');
-      } else {
-        genreFilterInfoEl.classList.remove('show');
-      }
-    }
-
-    /* ===== MEDIA SESSION ===== */
-    function actualizarMediaSession(titulo, artista, artwork) {
-      if (!('mediaSession' in navigator)) return;
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: titulo || 'Rockola Playmuni',
-          artist: artista || 'En vivo',
-          album: 'Rockola Playmuni',
-          artwork: artwork ? [{ src: artwork, sizes: '512x512', type: 'image/jpeg' }] : []
-        });
-        navigator.mediaSession.setActionHandler('play', () => { if (modoActual === 'radio') radioAudio.play(); });
-        navigator.mediaSession.setActionHandler('pause', () => { if (modoActual === 'radio') radioAudio.pause(); });
-      } catch (e) {}
-    }
-
-    function initYTPlayer() {
-      if (ytPlayer || !window.YT || !window.YT.Player) return;
-      ytPlayer = new YT.Player('ytContainer', {
-        host: 'https://www.youtube-nocookie.com',
-        height: '1', width: '1',
-        playerVars: {
-          autoplay: 0, controls: 0, playsinline: 1, rel: 0,
-          modestbranding: 1, iv_load_policy: 3, fs: 0, disablekb: 1,
-          origin: window.location.origin
-        },
-        events: {
-          onReady: function () {
-            ytReady = true;
-            try { ytPlayer.setVolume(volumen); } catch (e) {}
-            if (pendingPlayId) { const id = pendingPlayId; pendingPlayId = null; playYoutubeId(id); }
-          },
-          onStateChange: onYtStateChange,
-          onError: onYtError
-        }
-      });
-    }
-    window.__initYTPlayer = initYTPlayer;
-
-    function inyectarYouTubeAPI() {
-      if (document.getElementById('ytIframeApiScript')) return;
-      if (window.YT && window.YT.Player) { initYTPlayer(); return; }
-      const s = document.createElement('script');
-      s.id = 'ytIframeApiScript';
-      s.src = 'https://www.youtube.com/iframe_api';
-      s.async = true;
-      document.head.appendChild(s);
-    }
-
-    function playYoutubeId(id) {
-      if (!id) return;
-      if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
-        try {
-          ytPlayer.loadVideoById({ videoId: id, startSeconds: 0 });
-          ytPlayer.setVolume(volumen);
-          ytPlayer.playVideo();
-        } catch (e) { pendingPlayId = id; }
-      } else pendingPlayId = id;
-    }
-
-    function onYtStateChange(event) {
-      if (!window.YT) return;
-      const state = event.data;
-      if (state === YT.PlayerState.ENDED) {
-        if (repeat && cancionActual) {
-          try { ytPlayer.seekTo(0); ytPlayer.playVideo(); } catch (e) {}
-        } else siguiente();
-      } else if (state === YT.PlayerState.PLAYING) setEstadoVisual(true);
-      else if (state === YT.PlayerState.PAUSED) setEstadoVisual(false);
-    }
-
-    function onYtError(event) {
-      const code = event && event.data;
-      if (code === 150 || code === 100 || code === 101) {
-        if (cancionActual && cancionActual.youtube_id) noReproducibles.add(cancionActual.youtube_id);
-        mostrarToast('⚠️ Esa canción no permite reproducción aquí. Saltando...');
-        setEstadoVisual(false);
-        setTimeout(() => {
-          if (!reproducirSiguienteDeCola()) {
-            if (getListaVisible().length > 1) siguiente();
-          }
-        }, 400);
-      } else {
-        mostrarError('Error de reproducción (código ' + code + ')');
-        setEstadoVisual(false);
-      }
-    }
-
-    function setEstadoVisual(reproduciendo) {
-      vinylEl.classList.toggle('playing', !!reproduciendo);
-      tonearmGroup.classList.toggle('playing', !!reproduciendo);
-      btnPlay.textContent = reproduciendo ? '⏸' : '▶';
-    }
-
-    function reproducirObjeto(c) {
-      if (!c || !c.youtube_id) return;
-      pausarRadio();
-      modoActual = 'youtube';
-      cancionActual = c;
-      indiceCancion = canciones.findIndex(x => x.youtube_id === c.youtube_id);
-      nowTitleEl.textContent = c.titulo || 'Canción';
-      nowArtistEl.textContent = (c.artista || 'YouTube') + (c.genero ? ' · ' + c.genero : '');
-      vinylLabelEl.innerHTML = '<img src="https://img.youtube.com/vi/' + encodeURIComponent(c.youtube_id) + '/mqdefault.jpg" loading="eager" decoding="async" alt="" onerror="this.parentNode.innerHTML=\'<div class=&quot;label-fallback&quot;>🎵</div>\'" />';
-      playYoutubeId(c.youtube_id);
-      setEstadoVisual(true);
-      updateActiveStates();
-    }
-
-    function reproducirCancion(index) {
-      if (!canciones.length) return;
-      indiceCancion = (index + canciones.length) % canciones.length;
-      reproducirObjeto(canciones[indiceCancion]);
-    }
-    function reproducirPorYoutubeId(ytId) {
-      if (!ytId) return;
-      const idx = canciones.findIndex(c => c.youtube_id === ytId);
-      if (idx >= 0) reproducirCancion(idx);
-    }
-    function reproducirSiguienteDeCola() {
-      if (!cola.length) return false;
-      const next = cola.shift();
-      actualizarBadgeCola();
-      reproducirObjeto(next);
-      if (pestanaActual === 'queue') renderLista();
-      return true;
-    }
-    function agregarACola(idx) {
-      const c = canciones[idx];
-      if (!c || !c.youtube_id) return;
-      cola.push({ ...c, _qid: Date.now() + Math.floor(Math.random() * 100000) });
-      actualizarBadgeCola();
-      mostrarToast('⏳ Agregada a la cola: ' + (c.titulo || 'Canción'));
-      if (pestanaActual === 'queue') renderLista();
-      if (modoActual === 'none') reproducirSiguienteDeCola();
-    }
-    function quitarDeCola(qid) {
-      cola = cola.filter(x => x._qid !== qid);
-      actualizarBadgeCola();
-      if (pestanaActual === 'queue') renderLista();
-    }
-    function reproducirDeColaAhora(qid) {
-      const item = cola.find(x => x._qid === qid);
-      if (!item) return;
-      cola = cola.filter(x => x._qid !== qid);
-      actualizarBadgeCola();
-      reproducirObjeto(item);
-      if (pestanaActual === 'queue') renderLista();
-    }
-    function vaciarCola() {
-      if (!cola.length) return;
-      cola = []; actualizarBadgeCola(); renderLista(); mostrarToast('🧹 Cola vaciada');
-    }
-
-    function toggleFavorito(youtubeId) {
-      if (!youtubeId) return;
-      if (favoritos.has(youtubeId)) {
-        favoritos.delete(youtubeId);
-        mostrarToast('☆ Quitada de favoritas');
-      } else {
-        favoritos.add(youtubeId);
-        mostrarToast('⭐ Agregada a favoritas');
-      }
-      guardarFavoritos();
-      actualizarBadgeCola();
-      renderLista();
-    }
-
-    function reproducirRadio(index) {
-      if (!radios.length) return;
-      indiceRadio = (index + radios.length) % radios.length;
-      const r = radios[indiceRadio];
-      if (ytReady && ytPlayer) { try { ytPlayer.pauseVideo(); } catch (e) {} }
-      modoActual = 'radio';
-      nowTitleEl.textContent = '📻 ' + (r.nombre || 'Emisora en vivo');
-      nowArtistEl.textContent = 'Transmisión en vivo';
-      vinylLabelEl.innerHTML = '<div class="label-fallback">📻 EN VIVO</div>';
-      radioAudio.src = r.url_stream;
-      radioAudio.volume = volumen / 100;
-      radioAudio.play().then(() => setEstadoVisual(true)).catch(() => {
-        mostrarError('No se pudo conectar la emisora: ' + r.nombre);
-        setEstadoVisual(false);
-      });
-      actualizarMediaSession(r.nombre || 'Emisora', 'En vivo', '');
-      updateActiveStates();
-    }
-    function pausarRadio() { if (!radioAudio.paused) radioAudio.pause(); }
-
-    function togglePlay() {
-      if (modoActual === 'youtube') {
-        if (ytReady && ytPlayer) {
-          const state = ytPlayer.getPlayerState();
-          if (state === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
-          else ytPlayer.playVideo();
-        } else if (cancionActual) { playYoutubeId(cancionActual.youtube_id); setEstadoVisual(true); }
-      } else if (modoActual === 'radio') {
-        if (radioAudio.paused) { radioAudio.play(); setEstadoVisual(true); }
-        else { radioAudio.pause(); setEstadoVisual(false); }
-      } else {
-        if (!reproducirSiguienteDeCola()) {
-          if (pestanaActual === 'radio' && radios.length) reproducirRadio(0);
-          else {
-            const lista = getListaVisible();
-            if (lista.length) reproducirPorYoutubeId(lista[0].youtube_id);
-          }
-        }
-      }
-    }
-
-    function siguiente() {
-      if (modoActual === 'radio') { reproducirRadio(indiceRadio + 1); return; }
-      if (reproducirSiguienteDeCola()) return;
-      const lista = getListaVisible();
-      if (!lista.length) {
-        mostrarToast('⚠️ No hay canciones con el filtro actual');
-        return;
-      }
-      if (shuffle) {
-        let rnd = Math.floor(Math.random() * lista.length);
-        if (lista.length > 1 && cancionActual && lista[rnd].youtube_id === cancionActual.youtube_id) {
-          rnd = (rnd + 1) % lista.length;
-        }
-        reproducirPorYoutubeId(lista[rnd].youtube_id);
-      } else {
-        let curIdx = -1;
-        if (cancionActual) curIdx = lista.findIndex(c => c.youtube_id === cancionActual.youtube_id);
-        const nextIdx = (curIdx + 1) % lista.length;
-        reproducirPorYoutubeId(lista[nextIdx].youtube_id);
-      }
-    }
-
-    function anterior() {
-      if (modoActual === 'radio') { reproducirRadio(indiceRadio - 1); return; }
-      const lista = getListaVisible();
-      if (!lista.length) { mostrarToast('⚠️ No hay canciones con el filtro actual'); return; }
-      let curIdx = -1;
-      if (cancionActual) curIdx = lista.findIndex(c => c.youtube_id === cancionActual.youtube_id);
-      let prevIdx;
-      if (curIdx === -1) prevIdx = lista.length - 1;
-      else prevIdx = (curIdx - 1 + lista.length) % lista.length;
-      reproducirPorYoutubeId(lista[prevIdx].youtube_id);
-    }
-
-    function toggleShuffle() { shuffle = !shuffle; btnShuffle.classList.toggle('active', shuffle); }
-    function toggleRepeat() { repeat = !repeat; btnRepeat.classList.toggle('active', repeat); }
-    function cambiarVolumen(val) {
-      volumen = Number(val);
-      document.getElementById('volLabel').textContent = volumen + '%';
-      if (ytReady && ytPlayer) { try { ytPlayer.setVolume(volumen); } catch (e) {} }
-      radioAudio.volume = volumen / 100;
-    }
-    function cambiarPestana(tab) {
-      pestanaActual = tab;
-      ['songs','favs','queue','radio'].forEach(t => {
-        const el = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
-        if (el) el.classList.toggle('active', t === tab);
-      });
-      if (tab === 'songs') searchInputEl.placeholder = '🔍 Buscar por canción, artista o género...';
-      else if (tab === 'favs') searchInputEl.placeholder = '🔍 Buscar en favoritas...';
-      else if (tab === 'queue') searchInputEl.placeholder = '🔍 Buscar en la cola...';
-      else searchInputEl.placeholder = '🔍 Buscar emisora...';
-      actualizarBadgeCola();
-      renderLista();
-    }
-
-    function updateActiveStates() {
-      const children = listContainer.children;
-      for (let i = 0; i < children.length; i++) {
-        const card = children[i];
-        if (!card.classList || !card.classList.contains('item-card')) continue;
-        const type = card.dataset.type;
-        if (type === 'song' || type === 'favs') {
-          const idx = Number(card.dataset.index);
-          const c = canciones[idx];
-          const active = modoActual === 'youtube' && cancionActual && c && cancionActual.youtube_id === c.youtube_id;
-          card.classList.toggle('active', !!active);
-        } else if (type === 'radio') {
-          const idx = Number(card.dataset.index);
-          card.classList.toggle('active', modoActual === 'radio' && indiceRadio === idx);
-        }
-      }
-    }
-
-    function renderLista() {
-      const q = (searchInputEl.value || '').trim().toLowerCase();
-      const frag = document.createDocumentFragment();
-      let rendered = 0;
-
-      renderGenreChips();
-
-      if (pestanaActual === 'songs' || pestanaActual === 'favs') {
-        const base = getBaseListaActual();
-        if (!base.length) {
-          listContainer.innerHTML = '<div class="empty-msg">' + (pestanaActual === 'favs' ? 'No tienes favoritas todavía. Toca ⭐ en una canción.' : 'No hay canciones todavía. Toca ➕ Agregar.') + '</div>';
-          return;
-        }
-        let filtradas = base.filter(cancionPasaFiltro);
-        if (generosFiltrados.size > 0 && !filtradas.length) {
-          listContainer.innerHTML = '<div class="empty-msg">Ninguna canción coincide con los géneros seleccionados.<br>Toca <b>Todas</b> o cambia el filtro arriba.</div>';
-          return;
-        }
-        filtradas.forEach((c) => {
-          const idx = canciones.findIndex(x => x.youtube_id === c.youtube_id);
-          const texto = (c.titulo + ' ' + c.artista + ' ' + (c.genero || '')).toLowerCase();
-          if (q && !texto.includes(q)) return;
-          rendered++;
-          const esFav = favoritos.has(c.youtube_id);
-          const card = document.createElement('div');
-          card.className = 'item-card' + (noReproducibles.has(c.youtube_id) ? ' unplayable' : '');
-          card.dataset.type = pestanaActual;
-          card.dataset.index = String(idx);
-          card.innerHTML =
-            '<div class="item-info">' +
-              '<div class="item-thumb">' +
-                (c.youtube_id
-                  ? '<img src="https://img.youtube.com/vi/' + encodeURIComponent(c.youtube_id) + '/default.jpg" loading="lazy" decoding="async" alt="" onerror="this.parentNode.textContent=\'🎵\'">'
-                  : '🎵') +
-              '</div>' +
-              '<div class="item-text">' +
-                '<div class="item-title">' + escHtml(c.titulo || 'Sin título') +
-                  (c.genero ? '<span class="genre-tag">' + escHtml(c.genero) + '</span>' : '') +
-                  (noReproducibles.has(c.youtube_id) ? ' <span style="color:#ff6b6b;font-size:.7rem;">🚫</span>' : '') +
-                '</div>' +
-                '<div class="item-sub">' + escHtml(c.artista || 'Artista desconocido') + '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="item-actions">' +
-              '<button class="fav-icon-btn' + (esFav ? ' active' : '') + '" type="button" title="Favorito" data-action="fav" data-yt="' + c.youtube_id + '">⭐</button>' +
-              '<button class="queue-icon-btn" type="button" title="Agregar a la cola" data-action="queue" data-index="' + idx + '">＋</button>' +
-              '<button class="play-icon-btn" type="button" title="Reproducir ahora" data-action="play" data-index="' + idx + '">▶</button>' +
-            '</div>';
-          frag.appendChild(card);
-        });
-        if (rendered === 0) { listContainer.innerHTML = '<div class="empty-msg">No se encontraron canciones.</div>'; return; }
-        listContainer.innerHTML = ''; listContainer.appendChild(frag); updateActiveStates();
-
-      } else if (pestanaActual === 'queue') {
-        if (!cola.length) { listContainer.innerHTML = '<div class="empty-msg">No hay canciones en cola. Toca ＋ en cualquier canción para agregarla.</div>'; return; }
-        cola.forEach((c, qIdx) => {
-          const texto = (c.titulo + ' ' + c.artista + ' ' + (c.genero || '')).toLowerCase();
-          if (q && !texto.includes(q)) return;
-          rendered++;
-          const card = document.createElement('div');
-          card.className = 'item-card';
-          card.dataset.type = 'queue';
-          card.dataset.qid = String(c._qid);
-          card.innerHTML =
-            '<div class="item-info">' +
-              '<div class="item-thumb" style="border-color:var(--cyan);">' + (qIdx + 1) + '</div>' +
-              '<div class="item-text">' +
-                '<div class="item-title">' + escHtml(c.titulo || 'Sin título') +
-                  (c.genero ? '<span class="genre-tag">' + escHtml(c.genero) + '</span>' : '') +
-                '</div>' +
-                '<div class="item-sub">' + escHtml(c.artista || 'YouTube') + '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="item-actions">' +
-              '<button class="remove-icon-btn" type="button" title="Quitar de la cola" data-action="remove" data-qid="' + c._qid + '">✕</button>' +
-              '<button class="play-icon-btn" type="button" title="Reproducir ahora" data-action="play" data-qid="' + c._qid + '">▶</button>' +
-            '</div>';
-          frag.appendChild(card);
-        });
-        if (rendered === 0) { listContainer.innerHTML = '<div class="empty-msg">No hay coincidencias en la cola.</div>'; return; }
-        listContainer.innerHTML = ''; listContainer.appendChild(frag);
-
-      } else {
-        radios.forEach((r, idx) => {
-          const texto = (r.nombre || '').toLowerCase();
-          if (q && !texto.includes(q)) return;
-          rendered++;
-          const card = document.createElement('div');
-          card.className = 'item-card';
-          card.dataset.type = 'radio';
-          card.dataset.index = String(idx);
-          card.innerHTML =
-            '<div class="item-info">' +
-              '<div class="item-thumb">📻</div>' +
-              '<div class="item-text">' +
-                '<div class="item-title">' + escHtml(r.nombre || 'Emisora') + '</div>' +
-                '<div class="item-sub">🔴 En vivo</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="item-actions">' +
-              '<button class="play-icon-btn" type="button" data-action="play" data-index="' + idx + '">▶</button>' +
-            '</div>';
-          frag.appendChild(card);
-        });
-        if (rendered === 0) { listContainer.innerHTML = '<div class="empty-msg">No se encontraron emisoras.</div>'; return; }
-        listContainer.innerHTML = ''; listContainer.appendChild(frag); updateActiveStates();
-      }
-    }
-
-    function setupDelegation() {
-      listContainer.addEventListener('click', function (e) {
-        const actionBtn = e.target.closest ? e.target.closest('[data-action]') : null;
-        if (actionBtn) {
-          e.stopPropagation();
-          const action = actionBtn.dataset.action;
-          if (action === 'queue') agregarACola(Number(actionBtn.dataset.index));
-          else if (action === 'fav') toggleFavorito(actionBtn.dataset.yt);
-          else if (action === 'play') {
-            if (actionBtn.dataset.qid) reproducirDeColaAhora(Number(actionBtn.dataset.qid));
-            else reproducirCancion(Number(actionBtn.dataset.index));
-          } else if (action === 'remove') quitarDeCola(Number(actionBtn.dataset.qid));
-          return;
-        }
-        const card = e.target.closest ? e.target.closest('.item-card') : null;
-        if (!card) return;
-        const type = card.dataset.type;
-        if (type === 'song' || type === 'favs') reproducirCancion(Number(card.dataset.index));
-        else if (type === 'radio') reproducirRadio(Number(card.dataset.index));
-        else if (type === 'queue') reproducirDeColaAhora(Number(card.dataset.qid));
-      });
-    }
-    function setupSearch() {
-      searchInputEl.addEventListener('input', function () {
-        clearTimeout(searchDebounce);
-        searchDebounce = setTimeout(renderLista, 120);
-      });
-    }
-
-    function llamarAPI(params) {
-      return new Promise((resolve, reject) => {
-        const url = localStorage.getItem('playmuni_sheet_url');
-        if (!url) { reject(new Error('Primero conecta tu Google Sheets')); return; }
-        const cbName = 'playmuniCb_' + Date.now() + Math.floor(Math.random() * 1000);
-        let terminado = false, script = null;
-        const timer = setTimeout(function () {
-          if (terminado) return; terminado = true;
-          try { delete window[cbName]; } catch (e) {}
-          if (script && script.parentNode) script.parentNode.removeChild(script);
-          reject(new Error('Tiempo de espera agotado al conectar con Google Sheets'));
-        }, 12000);
-        window[cbName] = function (data) {
-          if (terminado) return; terminado = true; clearTimeout(timer);
-          try { delete window[cbName]; } catch (e) {}
-          if (script && script.parentNode) script.parentNode.removeChild(script);
-          resolve(data);
-        };
-        script = document.createElement('script');
-        const query = new URLSearchParams({ ...params, callback: cbName, t: Date.now() }).toString();
-        script.src = url + (url.includes('?') ? '&' : '?') + query;
-        script.async = true;
-        script.onerror = function () {
-          if (terminado) return; terminado = true; clearTimeout(timer);
-          try { delete window[cbName]; } catch (e) {}
-          if (script && script.parentNode) script.parentNode.removeChild(script);
-          reject(new Error('No se pudo conectar con la URL /exec'));
-        };
-        document.body.appendChild(script);
-      });
-    }
-
-    async function sincronizar(manual) {
-      const url = localStorage.getItem('playmuni_sheet_url');
-      if (manual) mostrarError('');
-      if (!url) { statusPillEl.textContent = '🟡 Modo Demo'; statusPillEl.className = 'status-pill demo'; return; }
-      if (manual) { statusPillEl.textContent = '🔄 Sincronizando...'; statusPillEl.className = 'status-pill'; }
-      try {
-        const data = await llamarAPI({ action: 'collection' });
-        if (data && data.ok) {
-          if (Array.isArray(data.canciones)) canciones = normalizarCanciones(data.canciones);
-          if (Array.isArray(data.radios) && data.radios.length) radios = combinarRadios(normalizarRadios(data.radios));
-          else radios = combinarRadios([]);
-          guardarCache();
-          statusPillEl.textContent = '🟢 Conectado (' + canciones.length + ' canciones)';
-          statusPillEl.className = 'status-pill connected';
-          mostrarError(''); renderLista();
-        } else throw new Error((data && data.error) || 'Respuesta inválida');
-      } catch (e) {
-        statusPillEl.textContent = '🔴 Error de conexión';
-        statusPillEl.className = 'status-pill error';
-        mostrarError('Detalle: ' + (e && e.message ? e.message : String(e)));
-      }
-    }
-
-    async function obtenerInfoVideo(vid) {
-      try {
-        const res = await fetch('https://www.youtube.com/oembed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + vid) + '&format=json', { cache: 'force-cache' });
-        if (res.ok) { const data = await res.json(); return { ok: true, youtube_id: vid, titulo: data.title || '', artista: data.author_name || '' }; }
-      } catch (e) {}
-      try { return await llamarAPI({ action: 'info', youtube_id: vid }); } catch (e) { return { ok: false }; }
-    }
-
-    function abrirModalAgregar() {
-      if (!localStorage.getItem('playmuni_sheet_url')) { mostrarToast('⚠️ Primero conecta tu Google Sheets'); abrirModal(); return; }
-      ['addUrlInput','addTitleInput','addArtistInput','addGenreInput'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('addStatus').textContent = '';
-      document.getElementById('addPreview').classList.remove('show');
-      document.getElementById('modalAddBackdrop').classList.add('open');
-    }
-    function cerrarModalAgregar() { document.getElementById('modalAddBackdrop').classList.remove('open'); }
-
-    function alDetectarEnlace() {
-      clearTimeout(addDebounce);
-      const raw = document.getElementById('addUrlInput').value;
-      const vid = extraerYoutubeId(raw);
-      const preview = document.getElementById('addPreview');
-      const status = document.getElementById('addStatus');
-      if (!vid) { preview.classList.remove('show'); return; }
-      document.getElementById('addPreviewImg').src = 'https://img.youtube.com/vi/' + encodeURIComponent(vid) + '/mqdefault.jpg';
-      document.getElementById('addPreviewId').textContent = 'Video detectado: ' + vid;
-      preview.classList.add('show');
-      addDebounce = setTimeout(async function () {
-        status.textContent = 'Buscando título y artista...';
-        const info = await obtenerInfoVideo(vid);
-        if (info && info.ok) {
-          if (info.titulo) document.getElementById('addTitleInput').value = info.titulo;
-          if (info.artista) document.getElementById('addArtistInput').value = info.artista;
-          status.textContent = 'Datos detectados. Elige el género y guarda.';
-        } else status.textContent = 'Puedes escribir el título manualmente.';
-      }, 500);
-    }
-
-    async function guardarNuevaCancion() {
-      const rawUrl = document.getElementById('addUrlInput').value.trim();
-      const vid = extraerYoutubeId(rawUrl);
-      const titulo = document.getElementById('addTitleInput').value.trim();
-      const artista = document.getElementById('addArtistInput').value.trim();
-      const genero = document.getElementById('addGenreInput').value.trim();
-      const status = document.getElementById('addStatus');
-      if (!vid) { status.textContent = '❌ Pega un enlace válido de YouTube.'; return; }
-      status.textContent = 'Guardando en Google Sheets...';
-      const btn = document.getElementById('btnGuardarCancion'); btn.disabled = true;
-      try {
-        const res = await llamarAPI({ action: 'add', titulo, artista, genero, youtube_id: vid });
-        if (res && res.ok) {
-          if (Array.isArray(res.canciones)) {
-            canciones = normalizarCanciones(res.canciones); guardarCache();
-            statusPillEl.textContent = '🟢 Conectado (' + canciones.length + ' canciones)';
-            statusPillEl.className = 'status-pill connected';
-          }
-          renderLista(); cerrarModalAgregar(); mostrarToast('✅ Canción agregada a tu hoja playmuni');
-        } else if (res && res.duplicate) status.textContent = '⚠️ ' + (res.error || 'Esa canción ya está en la lista');
-        else status.textContent = '❌ ' + ((res && res.error) || 'No se pudo guardar');
-      } catch (e) { status.textContent = '❌ ' + (e && e.message ? e.message : String(e)); }
-      finally { btn.disabled = false; }
-    }
-
-    function abrirModal() { document.getElementById('sheetUrlInput').value = localStorage.getItem('playmuni_sheet_url') || ''; document.getElementById('modalBackdrop').classList.add('open'); }
-    function cerrarModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
-    function guardarUrlYConectar() {
-      const url = document.getElementById('sheetUrlInput').value.trim();
-      if (!url) { alert('Pega la URL que termina en /exec'); return; }
-      localStorage.setItem('playmuni_sheet_url', url); cerrarModal(); sincronizar(true);
-    }
-    function usarDemo() {
-      localStorage.removeItem('playmuni_sheet_url');
-      try { localStorage.removeItem(CACHE_KEY_CANCIONES); localStorage.removeItem(CACHE_KEY_RADIOS); } catch (e) {}
-      canciones = [...CANCIONES_DEFAULT]; radios = [...RADIOS_DEFAULT];
-      cerrarModal(); statusPillEl.textContent = '🟡 Modo Demo'; statusPillEl.className = 'status-pill demo'; renderLista();
-    }
-
-    const addUrlInput = document.getElementById('addUrlInput');
-    if (addUrlInput) addUrlInput.addEventListener('input', alDetectarEnlace);
-
-    document.addEventListener('DOMContentLoaded', function () {
-      setupDelegation(); setupSearch();
-      const tieneUrl = !!localStorage.getItem('playmuni_sheet_url');
-      if (tieneUrl) {
-        const cargado = cargarCache();
-        if (cargado) { statusPillEl.textContent = '🟢 Conectado (' + canciones.length + ' canciones)'; statusPillEl.className = 'status-pill connected'; }
-        else { statusPillEl.textContent = '🔄 Sincronizando...'; statusPillEl.className = 'status-pill'; }
-      } else { statusPillEl.textContent = '🟡 Modo Demo'; statusPillEl.className = 'status-pill demo'; }
-      actualizarBadgeCola(); renderLista(); inyectarYouTubeAPI();
-      if (tieneUrl) sincronizar(false);
-    });
-  </script>
-
-  <script src="disco.js" defer></script>
-</body>
-</html>
+    function guardarGenerosFiltro()
