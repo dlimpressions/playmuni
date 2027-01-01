@@ -240,7 +240,7 @@
       border: 1px solid rgba(0, 34, 255, 0.5); vertical-align: middle;
     }
     .item-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .queue-icon-btn, .play-icon-btn, .remove-icon-btn, .fav-icon-btn {
+    .queue-icon-btn, .play-icon-btn, .remove-icon-btn, .fav-icon-btn, .add-icon-btn {
       width: 32px; height: 32px; border-radius: 50%; border: none; color: #fff;
       font-size: 0.82rem; cursor: pointer; flex-shrink: 0;
       display: inline-flex; align-items: center; justify-content: center;
@@ -250,7 +250,8 @@
     .remove-icon-btn { background: rgba(255, 77, 77, 0.18); border: 1px solid #ff4d4d; color: #ff8080; }
     .fav-icon-btn { background: rgba(255, 183, 3, 0.1); border: 1px solid rgba(255, 183, 3, 0.5); color: #ffb703; font-size: 1rem; }
     .fav-icon-btn.active { background: #ffb703; color: #000; box-shadow: 0 0 12px rgba(255,183,3,0.6); }
-    .empty-msg { text-align: center; color: var(--muted); padding: 20px; font-size: 0.9rem; }
+    .add-icon-btn { background: rgba(0, 201, 167, 0.18); border: 1px solid #00c9a7; color: #00c9a7; font-size: 1rem; font-weight: 900; }
+    .empty-msg { text-align: center; color: var(--muted); padding: 20px; font-size: 0.9rem; line-height: 1.5; }
 
     /* ===== SERVI-MUNI ===== */
     .servi-panel { padding: 4px 2px 10px; }
@@ -339,7 +340,7 @@
       .control-btn.play-main { width: 54px; height: 54px; font-size: 1.3rem; }
       .item-card { padding: 8px 9px; gap: 5px; }
       .item-thumb { width: 38px; height: 38px; }
-      .queue-icon-btn, .play-icon-btn, .remove-icon-btn, .fav-icon-btn { width: 30px; height: 30px; font-size: 0.76rem; }
+      .queue-icon-btn, .play-icon-btn, .remove-icon-btn, .fav-icon-btn, .add-icon-btn { width: 30px; height: 30px; font-size: 0.76rem; }
       .list-container { max-height: 52vh; }
       .genre-chip { font-size: 0.74rem; padding: 6px 10px; }
     }
@@ -413,6 +414,7 @@
     <section class="library-panel">
       <div class="tabs">
         <button class="tab-btn active" id="tabSongs" onclick="cambiarPestana('songs')">💿 Canciones</button>
+        <button class="tab-btn" id="tabSearch" onclick="cambiarPestana('search')">🔎 Buscar</button>
         <button class="tab-btn" id="tabFavs" onclick="cambiarPestana('favs')">⭐ Favoritas (0)</button>
         <button class="tab-btn" id="tabQueue" onclick="cambiarPestana('queue')">⏳ Cola (0)</button>
         <button class="tab-btn" id="tabRadio" onclick="cambiarPestana('radio')">📻 Emisoras</button>
@@ -529,7 +531,7 @@
 
     /* ===== SERVI-MUNI ===== */
     let mqttClient = null;
-    let serviRole = 'off'; // 'off' | 'host' | 'controller'
+    let serviRole = 'off';
     let serviRoom = '';
     let serviId = '';
     let serviConnected = false;
@@ -540,6 +542,12 @@
     let serviUiTimer = null;
     let serviControllers = new Map();
     let mqttScriptLoaded = false;
+
+    /* ===== BÚSQUEDA YOUTUBE ===== */
+    let resultadosBusqueda = [];
+    let busquedaRealizada = false;
+    let searchLoading = false;
+    let searchSeq = 0;
 
     const vinylEl = document.getElementById('vinyl');
     const tonearmGroup = document.getElementById('tonearmGroup');
@@ -1243,6 +1251,11 @@
       if (!ytId) return;
       const idx = canciones.findIndex(c => c.youtube_id === ytId);
       if (idx >= 0) reproducirCancion(idx);
+      else {
+        // Canción que no está en la lista local (ej. viene de búsqueda)
+        const c = { titulo: '', artista: '', genero: '', youtube_id: ytId };
+        reproducirObjeto(c);
+      }
     }
     function reproducirSiguienteDeCola() {
       if (!cola.length) return false;
@@ -1465,17 +1478,21 @@
 
     function cambiarPestana(tab) {
       pestanaActual = tab;
-      ['songs','favs','queue','radio','servi'].forEach(t => {
+      ['songs','search','favs','queue','radio','servi'].forEach(t => {
         const el = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
         if (el) el.classList.toggle('active', t === tab);
       });
       if (tab === 'songs') searchInputEl.placeholder = '🔍 Buscar por canción, artista o género...';
+      else if (tab === 'search') searchInputEl.placeholder = '🔎 Escribe canción o artista...';
       else if (tab === 'favs') searchInputEl.placeholder = '🔍 Buscar en favoritas...';
       else if (tab === 'queue') searchInputEl.placeholder = '🔍 Buscar en la cola...';
       else if (tab === 'radio') searchInputEl.placeholder = '🔍 Buscar emisora...';
       else searchInputEl.placeholder = 'Servimuni';
       searchInputEl.style.display = (tab === 'servi') ? 'none' : 'block';
-      if (tab === 'servi' && searchInputEl.value) searchInputEl.value = '';
+      if (tab !== 'search' && searchInputEl.value) searchInputEl.value = '';
+      if (tab === 'search' && searchInputEl.value.trim().length >= 2) {
+        realizarBusqueda(searchInputEl.value.trim());
+      }
       actualizarBadgeCola();
       renderLista();
     }
@@ -1486,16 +1503,135 @@
         const card = children[i];
         if (!card.classList || !card.classList.contains('item-card')) continue;
         const type = card.dataset.type;
-        if (type === 'song' || type === 'favs') {
-          const idx = Number(card.dataset.index);
-          const c = canciones[idx];
-          const active = modoActual === 'youtube' && cancionActual && c && cancionActual.youtube_id === c.youtube_id;
+        if (type === 'song' || type === 'favs' || type === 'search') {
+          const ytId = card.dataset.yt;
+          const active = modoActual === 'youtube' && cancionActual && ytId && cancionActual.youtube_id === ytId;
           card.classList.toggle('active', !!active);
         } else if (type === 'radio') {
           const idx = Number(card.dataset.index);
           card.classList.toggle('active', modoActual === 'radio' && indiceRadio === idx);
         }
       }
+    }
+
+    /* ===== BÚSQUEDA EN YOUTUBE (sin API) ===== */
+    function realizarBusqueda(termino) {
+      const seq = ++searchSeq;
+      if (!termino || termino.length < 2) {
+        resultadosBusqueda = [];
+        busquedaRealizada = false;
+        searchLoading = false;
+        renderLista();
+        return;
+      }
+      searchLoading = true;
+      renderLista();
+      llamarAPI({ action: 'search', q: termino }).then(data => {
+        if (seq !== searchSeq) return;
+        searchLoading = false;
+        busquedaRealizada = true;
+        if (data && data.ok && Array.isArray(data.resultados)) {
+          resultadosBusqueda = data.resultados;
+        } else {
+          resultadosBusqueda = [];
+        }
+        renderLista();
+      }).catch(err => {
+        if (seq !== searchSeq) return;
+        searchLoading = false;
+        busquedaRealizada = true;
+        resultadosBusqueda = [];
+        renderLista();
+        console.error(err);
+      });
+    }
+
+    function renderSearchTab() {
+      searchInputEl.style.display = 'block';
+      if (searchLoading) {
+        listContainer.innerHTML = '<div class="empty-msg">🔎 Buscando en YouTube...</div>';
+        return;
+      }
+      if (!busquedaRealizada) {
+        listContainer.innerHTML = '<div class="empty-msg">Escribe el nombre de una canción o artista en el buscador.<br>Podrás escucharla al instante o agregarla a tu lista.</div>';
+        return;
+      }
+      if (!resultadosBusqueda.length) {
+        listContainer.innerHTML = '<div class="empty-msg">No se encontraron resultados en YouTube.</div>';
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      resultadosBusqueda.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.dataset.type = 'search';
+        card.dataset.yt = item.youtube_id;
+        card.innerHTML =
+          '<div class="item-info">' +
+            '<div class="item-thumb">' +
+              '<img src="https://img.youtube.com/vi/' + encodeURIComponent(item.youtube_id) + '/default.jpg" loading="lazy" decoding="async" alt="" onerror="this.parentNode.textContent=\'🎵\'">' +
+            '</div>' +
+            '<div class="item-text">' +
+              '<div class="item-title">' + escHtml(item.titulo || 'Sin título') + '</div>' +
+              '<div class="item-sub">' + escHtml(item.artista || 'YouTube') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="item-actions">' +
+            '<button class="add-icon-btn" type="button" title="Agregar a mi lista" data-action="add-from-search" data-idx="' + idx + '">＋</button>' +
+            '<button class="play-icon-btn" type="button" title="Reproducir ahora" data-action="play-from-search" data-idx="' + idx + '">▶</button>' +
+          '</div>';
+        frag.appendChild(card);
+      });
+      listContainer.innerHTML = '';
+      listContainer.appendChild(frag);
+      updateActiveStates();
+    }
+
+    function agregarDesdeBusqueda(idx) {
+      const item = resultadosBusqueda[idx];
+      if (!item) return;
+      if (esControlRemoto()) { mostrarToast('📡 Solo el servidor puede agregar'); return; }
+      llamarAPI({
+        action: 'add',
+        titulo: item.titulo || '',
+        artista: item.artista || '',
+        genero: '',
+        youtube_id: item.youtube_id
+      }).then(res => {
+        if (res && res.ok) {
+          if (Array.isArray(res.canciones)) {
+            canciones = normalizarCanciones(res.canciones);
+            guardarCache();
+            statusPillEl.textContent = '🟢 Conectado (' + canciones.length + ' canciones)';
+            statusPillEl.className = 'status-pill connected';
+          }
+          mostrarToast('✅ Canción agregada a tu lista');
+          actualizarBadgeCola();
+        } else if (res && res.duplicate) {
+          mostrarToast('⚠️ Esa canción ya está en tu lista');
+        } else {
+          mostrarToast('❌ ' + ((res && res.error) || 'No se pudo agregar'));
+        }
+      }).catch(err => {
+        mostrarToast('❌ Error al guardar: ' + (err && err.message ? err.message : String(err)));
+      });
+    }
+
+    function reproducirDesdeBusqueda(idx) {
+      const item = resultadosBusqueda[idx];
+      if (!item) return;
+      const cancion = {
+        titulo: item.titulo || '',
+        artista: item.artista || '',
+        genero: '',
+        youtube_id: item.youtube_id
+      };
+      if (esControlRemoto()) {
+        serviEnviarComando({ cmd: 'play', cancion: cancion });
+        mostrarToast('▶ Enviando al servidor');
+        return;
+      }
+      reproducirObjeto(cancion);
     }
 
     /* ===== RENDER SERVI-MUNI ===== */
@@ -1584,6 +1720,11 @@
         return;
       }
 
+      if (pestanaActual === 'search') {
+        renderSearchTab();
+        return;
+      }
+
       if (pestanaActual === 'songs' || pestanaActual === 'favs') {
         const base = getBaseListaActual();
         if (!base.length) {
@@ -1605,6 +1746,7 @@
           card.className = 'item-card' + (noReproducibles.has(c.youtube_id) ? ' unplayable' : '');
           card.dataset.type = pestanaActual;
           card.dataset.index = String(idx);
+          card.dataset.yt = c.youtube_id;
           card.innerHTML =
             '<div class="item-info">' +
               '<div class="item-thumb">' +
@@ -1691,22 +1833,21 @@
         const actionBtn = e.target.closest ? e.target.closest('[data-action]') : null;
         if (actionBtn) {
           e.stopPropagation();
-          const card = actionBtn.closest ? actionBtn.closest('.item-card') : null;
-          const cardType = card ? card.dataset.type : null;
           const action = actionBtn.dataset.action;
-
-          if (action === 'queue') {
+          if (action === 'add-from-search') {
+            agregarDesdeBusqueda(Number(actionBtn.dataset.idx));
+          } else if (action === 'play-from-search') {
+            reproducirDesdeBusqueda(Number(actionBtn.dataset.idx));
+          } else if (action === 'queue') {
             agregarACola(Number(actionBtn.dataset.index));
           } else if (action === 'fav') {
             toggleFavorito(actionBtn.dataset.yt);
           } else if (action === 'play') {
-            if (cardType === 'radio') {
-              reproducirRadio(Number(actionBtn.dataset.index));
-            } else if (actionBtn.dataset.qid) {
-              reproducirDeColaAhora(Number(actionBtn.dataset.qid));
-            } else {
-              reproducirCancion(Number(actionBtn.dataset.index));
-            }
+            const card = actionBtn.closest ? actionBtn.closest('.item-card') : null;
+            const cardType = card ? card.dataset.type : null;
+            if (cardType === 'radio') reproducirRadio(Number(actionBtn.dataset.index));
+            else if (actionBtn.dataset.qid) reproducirDeColaAhora(Number(actionBtn.dataset.qid));
+            else reproducirCancion(Number(actionBtn.dataset.index));
           } else if (action === 'remove') {
             quitarDeCola(Number(actionBtn.dataset.qid));
           }
@@ -1718,13 +1859,23 @@
         if (type === 'song' || type === 'favs') reproducirCancion(Number(card.dataset.index));
         else if (type === 'radio') reproducirRadio(Number(card.dataset.index));
         else if (type === 'queue') reproducirDeColaAhora(Number(card.dataset.qid));
+        else if (type === 'search') {
+          const idx = Number(card.dataset.index);
+          const ytId = card.dataset.yt;
+          const item = resultadosBusqueda.find(x => x.youtube_id === ytId);
+          if (item) reproducirObjeto({ titulo: item.titulo || '', artista: item.artista || '', genero: '', youtube_id: item.youtube_id });
+        }
       });
     }
 
     function setupSearch() {
       searchInputEl.addEventListener('input', function () {
         clearTimeout(searchDebounce);
-        searchDebounce = setTimeout(renderLista, 120);
+        if (pestanaActual === 'search') {
+          searchDebounce = setTimeout(() => realizarBusqueda(searchInputEl.value.trim()), 600);
+        } else {
+          searchDebounce = setTimeout(renderLista, 120);
+        }
       });
     }
 
@@ -1740,7 +1891,7 @@
           try { delete window[cbName]; } catch (e) {}
           if (script && script.parentNode) script.parentNode.removeChild(script);
           reject(new Error('Tiempo de espera agotado al conectar con Google Sheets'));
-        }, 12000);
+        }, 15000);
         window[cbName] = function (data) {
           if (terminado) return; terminado = true; clearTimeout(timer);
           try { delete window[cbName]; } catch (e) {}
