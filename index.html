@@ -391,7 +391,7 @@
       </div>
 
       <div class="now-playing">
-        <div id="nowTitle" class="now-title">Listo para la fiesta 🎉</div>
+        <div id="nowTitle" class="now-title">⭐MUNIVE⭐</div>
         <div id="nowArtist" class="now-artist">Selecciona una canción o emisora</div>
       </div>
 
@@ -499,6 +499,21 @@
     const GENRE_FILTER_KEY = 'playmuni_generos_filtro_v1';
     const EMPALME_KEY = 'playmuni_empalme_v1';
     const SERVI_ROOM_KEY = 'playmuni_servi_room_v1';
+
+        /* ===== CÓDIGOS CORTOS PARA CONECTAR ===== */
+    const URL_SHORTCODES = {
+      'munive1001': 'https://script.google.com/macros/s/AKfycbzgm01P3A96bpPJm-pkSlzHK-mf-VAGgOB8qkN9wH0gySV5RZL8Ca5wMGLhrGcMjI9i0A/exec'
+      // Puedes agregar más códigos así:
+      // 'otroCodigo': 'https://script.google.com/macros/s/XXXX/exec'
+    };
+
+    function resolverUrlConexion(valor) {
+      const s = String(valor || '').trim();
+      if (!s) return '';
+      const clave = s.toLowerCase();
+      if (URL_SHORTCODES[clave]) return URL_SHORTCODES[clave];
+      return s;
+    }
 
     let canciones = [...CANCIONES_DEFAULT];
     let radios = [...RADIOS_DEFAULT];
@@ -1189,7 +1204,7 @@
         vinylLabelEl.innerHTML = '<div class="label-fallback">📻 EN VIVO</div>';
       } else {
         cancionActual = null;
-        nowTitleEl.textContent = 'Listo para la fiesta 🎉';
+        nowTitleEl.textContent = '⭐MUNIVE⭐';
         nowArtistEl.textContent = 'Selecciona una canción o emisora';
         vinylLabelEl.innerHTML = '<div class="label-fallback">ROCKOLA</div>';
       }
@@ -1880,9 +1895,10 @@
     }
 
     /* ===== API GOOGLE SHEETS ===== */
-    function llamarAPI(params) {
+       function llamarAPI(params) {
       return new Promise((resolve, reject) => {
-        const url = localStorage.getItem('playmuni_sheet_url');
+        let url = localStorage.getItem('playmuni_sheet_url');
+        url = resolverUrlConexion(url);
         if (!url) { reject(new Error('Primero conecta tu Google Sheets')); return; }
         const cbName = 'playmuniCb_' + Date.now() + Math.floor(Math.random() * 1000);
         let terminado = false, script = null;
@@ -2000,11 +2016,18 @@
 
     function abrirModal() { document.getElementById('sheetUrlInput').value = localStorage.getItem('playmuni_sheet_url') || ''; document.getElementById('modalBackdrop').classList.add('open'); }
     function cerrarModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
-    function guardarUrlYConectar() {
-      const url = document.getElementById('sheetUrlInput').value.trim();
-      if (!url) { alert('Pega la URL que termina en /exec'); return; }
-      localStorage.setItem('playmuni_sheet_url', url); cerrarModal(); sincronizar(true);
+   function guardarUrlYConectar() {
+      const raw = document.getElementById('sheetUrlInput').value.trim();
+      const url = resolverUrlConexion(raw);
+      if (!url || !/^https?:\/\//i.test(url)) {
+        alert('Escribe un código válido (ej: m1234) o pega la URL completa que termina en /exec');
+        return;
+      }
+      localStorage.setItem('playmuni_sheet_url', url);
+      cerrarModal();
+      sincronizar(true);
     }
+    
     function usarDemo() {
       localStorage.removeItem('playmuni_sheet_url');
       try { localStorage.removeItem(CACHE_KEY_CANCIONES); localStorage.removeItem(CACHE_KEY_RADIOS); } catch (e) {}
